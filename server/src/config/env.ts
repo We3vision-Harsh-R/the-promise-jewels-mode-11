@@ -43,6 +43,14 @@ export const env = {
 
   OTP_EXPIRY_MINUTES: Number(process.env.OTP_EXPIRY_MINUTES ?? 5),
 
+  // Who is told when someone submits the Contact Us form. Not a secret, so it
+  // has a default; set INQUIRY_NOTIFY_EMAIL to change it without a code change.
+  INQUIRY_NOTIFY_EMAIL:
+    process.env.INQUIRY_NOTIFY_EMAIL ?? "thepromisejewels@gmail.com",
+
+  // The clock the date and time in that email are written in.
+  INQUIRY_NOTIFY_TIMEZONE: process.env.INQUIRY_NOTIFY_TIMEZONE ?? "Asia/Kolkata",
+
   // Supabase is used for file storage only — Postgres is reached through
   // Prisma on DATABASE_URL, and the browser never talks to Supabase directly
   // (every read and write goes through this API), so there is no publishable

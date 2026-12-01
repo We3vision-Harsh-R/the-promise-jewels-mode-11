@@ -2,6 +2,7 @@ import { randomUUID } from "crypto";
 import * as XLSX from "xlsx";
 
 import inquiryRepository from "./inquiry.repository.js";
+import mailService from "../mail/mail.service.js";
 
 import { ApiError } from "../../utils/ApiError.js";
 
@@ -26,7 +27,7 @@ class InquiryService {
    */
 
   async createInquiry(data: CreateInquiryDto) {
-    return inquiryRepository.create({
+    const inquiry = await inquiryRepository.create({
       id: randomUUID(),
 
       name: data.name,
@@ -41,6 +42,13 @@ class InquiryService {
 
       message: data.message,
     });
+
+    // Tell the admin. Not awaited: the visitor's answer must not wait on the
+    // mail provider, and the method never throws (it logs its own failures), so
+    // the saved enquiry and this response are the same as before.
+    void mailService.sendInquiryNotification(inquiry);
+
+    return inquiry;
   }
 
   /**

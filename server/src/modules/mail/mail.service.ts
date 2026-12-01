@@ -1,8 +1,14 @@
 import { env } from "../../config/env.js";
 import { logger } from "../../utils/logger.js";
 
-import { otpTemplate } from "./mail.templates.js";
-import { SendOtpMailOptions } from "./mail.types.js";
+import {
+  inquiryHtmlTemplate,
+  inquiryTextTemplate,
+  otpTemplate,
+} from "./mail.templates.js";
+import { SendInquiryNotificationOptions, SendOtpMailOptions } from "./mail.types.js";
+
+const NOTIFY_TIMEOUT_MS = 10_000;
 
 /**
  * Render's free plan blocks outbound traffic on SMTP ports (25, 465, 587),
@@ -12,6 +18,9 @@ import { SendOtpMailOptions } from "./mail.types.js";
  */
 class MailService {
   private apiKey: string | undefined;
+
+  /** Enquiry ids already emailed by this process — a second call for one is a no-op. */
+  private notifiedInquiries = new Set<string>();
 
   constructor() {
     this.apiKey = process.env.RESEND_API_KEY ?? process.env.SMTP_PASS;
@@ -79,6 +88,90 @@ class MailService {
         `Resend API error (${response.status}): ${errorBody}`,
       );
     }
+  }
+
+  /**
+   * Tells the admin a Contact Us enquiry has arrived.
+   *
+   * Never throws: this runs after the enquiry is already saved, so a mail
+   * problem must not turn a successful submission into an error for the visitor.
+   * Failures are logged and the enquiry stays in the admin panel as usual.
+   *
+   * One enquiry sends at most one email:
+   *   - the id is remembered in this process, so a repeated call is skipped;
+   *   - the id is also sent as the provider's Idempotency-Key, so the one retry
+   *     below (or a restart that forgets the Set) cannot produce a second email.
+   */
+  async sendInquiryNotification(inquiry: SendInquiryNotificationOptions): Promise<void> {
+    if (this.notifiedInquiries.has(inquiry.id)) return;
+    this.notifiedInquiries.add(inquiry.id);
+
+    // Keep the Set from growing for the life of the process.
+    if (this.notifiedInquiries.size > 1000) {
+      const oldest = this.notifiedInquiries.values().next().value;
+      if (oldest !== undefined) this.notifiedInquiries.delete(oldest);
+    }
+
+    if (!this.apiKey) {
+      logger.warn(
+        `[inquiry-mail] No mail provider configured; enquiry ${inquiry.id} was saved but no email was sent.`,
+      );
+      return;
+    }
+
+    const when = new Date(inquiry.createdAt);
+    const zone = env.INQUIRY_NOTIFY_TIMEZONE;
+    const fields = {
+      date: when.toLocaleDateString("en-IN", { timeZone: zone, day: "2-digit", month: "short", year: "numeric" }),
+      time: when.toLocaleTimeString("en-IN", { timeZone: zone, hour: "2-digit", minute: "2-digit", hour12: true }),
+      name: inquiry.name,
+      email: inquiry.email,
+      phone: inquiry.phone,
+      company: inquiry.company,
+      address: inquiry.address,
+      message: inquiry.message,
+    };
+
+    const payload = JSON.stringify({
+      from: env.MAIL_FROM,
+      to: env.INQUIRY_NOTIFY_EMAIL,
+      // Replying to the email goes straight to the person who wrote in.
+      reply_to: inquiry.email,
+      subject: `New Contact Us Inquiry – ${env.SITE_NAME}`,
+      html: inquiryHtmlTemplate(fields),
+      text: inquiryTextTemplate(fields),
+    });
+
+    for (let attempt = 1; attempt <= 2; attempt += 1) {
+      try {
+        const response = await fetch("https://api.resend.com/emails", {
+          method: "POST",
+          headers: {
+            Authorization: `Bearer ${this.apiKey}`,
+            "Content-Type": "application/json",
+            "Idempotency-Key": `inquiry-${inquiry.id}`,
+          },
+          body: payload,
+          signal: AbortSignal.timeout(NOTIFY_TIMEOUT_MS),
+        });
+
+        if (response.ok) return;
+
+        const detail = await response.text().catch(() => "");
+
+        // A 4xx will not get better by asking again (bad key, unverified sender).
+        if (response.status < 500 && response.status !== 429) {
+          logger.error(`[inquiry-mail] Resend rejected enquiry ${inquiry.id} (${response.status}): ${detail}`);
+          return;
+        }
+
+        logger.warn(`[inquiry-mail] Resend ${response.status} for enquiry ${inquiry.id} (attempt ${attempt}).`);
+      } catch (error) {
+        logger.warn(`[inquiry-mail] Sending for enquiry ${inquiry.id} failed (attempt ${attempt}): ${(error as Error).message}`);
+      }
+    }
+
+    logger.error(`[inquiry-mail] Gave up emailing enquiry ${inquiry.id}; it is still in the admin panel.`);
   }
 }
 

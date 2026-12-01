@@ -159,3 +159,65 @@ Please do not reply.
 </html>
 `;
 };
+
+const escapeHtml = (value: string) =>
+  value
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+
+export interface InquiryMailFields {
+  date: string;
+  time: string;
+  name: string;
+  email: string;
+  phone: string;
+  company?: string | null;
+  address?: string | null;
+  message: string;
+}
+
+/** The rows shown, in order. Optional ones are left out when the visitor left them blank. */
+const inquiryRows = (f: InquiryMailFields): Array<[string, string]> => {
+  const rows: Array<[string, string | null | undefined]> = [
+    ["Date", f.date],
+    ["Time", f.time],
+    ["Name", f.name],
+    ["Email", f.email],
+    ["Phone", f.phone],
+    ["Company", f.company],
+    ["Address", f.address],
+    ["Message", f.message],
+  ];
+
+  return rows.filter((row): row is [string, string] => Boolean(row[1]));
+};
+
+export const inquiryTextTemplate = (f: InquiryMailFields) =>
+  [
+    "A new inquiry has been received on your website.",
+    "",
+    ...inquiryRows(f).map(([label, value]) => `* ${label}: ${value}`),
+  ].join("\n");
+
+export const inquiryHtmlTemplate = (f: InquiryMailFields) => `
+<!DOCTYPE html>
+<html>
+<head><meta charset="UTF-8" /></head>
+<body style="margin:0;padding:24px;background:#F6F1E7;font-family:Arial,Helvetica,sans-serif;color:#222;">
+<div style="max-width:560px;margin:0 auto;background:#ffffff;border-radius:10px;padding:24px;">
+<p style="margin:0 0 16px;font-size:15px;">A new inquiry has been received on your website.</p>
+<ul style="margin:0;padding-left:18px;font-size:14px;line-height:1.7;">
+${inquiryRows(f)
+  .map(
+    ([label, value]) =>
+      `<li><strong>${label}:</strong> ${escapeHtml(value).replace(/\r?\n/g, "<br>")}</li>`,
+  )
+  .join("\n")}
+</ul>
+</div>
+</body>
+</html>
+`;
