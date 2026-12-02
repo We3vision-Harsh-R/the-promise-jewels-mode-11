@@ -1,7 +1,7 @@
 import { NavLink } from 'react-router-dom'
 import {
   LayoutDashboard, Gem, Building2, CalendarDays, MessagesSquare, Search, Settings, X, LogOut, PenLine,
-  PanelTop, PanelBottom, CircleDot, Newspaper, Users, ShieldCheck, KeyRound, UsersRound, Radio,
+  PanelTop, PanelBottom, CircleDot, Newspaper, Users, ShieldCheck, KeyRound, UsersRound, Radio, Rotate3d,
 } from 'lucide-react'
 import { classNames, initials } from '@/utils/helpers.js'
 import { APP_VERSION } from '@/app/config.js'
@@ -16,6 +16,7 @@ const NAV = [
     label: 'Management',
     items: [
       { to: '/admin/collections', label: 'Collections', icon: Gem, resource: 'collections' },
+      { to: '/admin/rotation', label: 'Rotation', icon: Rotate3d, resource: 'rotation' },
       { to: '/admin/brands', label: 'Brands', icon: Building2, resource: 'brands' },
       { to: '/admin/exhibitions', label: 'Exhibitions', icon: CalendarDays, resource: 'exhibitions' },
       { to: '/admin/team', label: 'Our Team', icon: UsersRound, resource: 'team' },

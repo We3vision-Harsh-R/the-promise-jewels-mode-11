@@ -8,6 +8,7 @@ import useAdminTheme from '@/hooks/useAdminTheme.js'
 const TITLES = {
   '/admin/dashboard': ['Dashboard', 'Overview of collections, brands, exhibitions & inquiries'],
   '/admin/collections': ['Collections', 'Manage jewellery collections across all brands'],
+  '/admin/rotation': ['Rotation', 'Choose which collections let visitors rotate their images. All start disabled'],
   '/admin/brands': ['Brands', 'Manage the brand portfolio'],
   '/admin/exhibitions': ['Exhibitions', 'Manage exhibition listings and galleries'],
   '/admin/inquiries': ['Inquiries', 'Review and action business inquiries'],

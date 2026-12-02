@@ -6,6 +6,7 @@ import LoginPage from '@/features/auth/pages/LoginPage.jsx'
 import { adminPageLoaders } from '@/app/routes/adminPageLoaders.js'
 const DashboardPage = lazy(adminPageLoaders.DashboardPage)
 const CollectionsPage = lazy(adminPageLoaders.CollectionsPage)
+const RotationPage = lazy(adminPageLoaders.RotationPage)
 const BrandsPage = lazy(adminPageLoaders.BrandsPage)
 const ExhibitionsPage = lazy(adminPageLoaders.ExhibitionsPage)
 const InquiriesPage = lazy(adminPageLoaders.InquiriesPage)
@@ -49,6 +50,14 @@ export default function AdminRoutes() {
           element={
           <RequirePermission resource="collections">
             <Suspense fallback={null}><CollectionsPage /></Suspense>
+          </RequirePermission>
+          }
+        />
+        <Route
+          path="rotation"
+          element={
+          <RequirePermission resource="rotation">
+            <Suspense fallback={null}><RotationPage /></Suspense>
           </RequirePermission>
           }
         />

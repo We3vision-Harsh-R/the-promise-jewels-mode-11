@@ -57,6 +57,14 @@ export const RESOURCES: ResourceDefinition[] = [
     actions: ["view", "create", "edit", "delete"],
   },
   {
+    key: "rotation",
+    label: "Rotation",
+    path: "/admin/rotation",
+    group: "Management",
+    description: "Which collections let visitors rotate their images on the website.",
+    actions: ["view", "edit"],
+  },
+  {
     key: "brands",
     label: "Brands",
     path: "/admin/brands",

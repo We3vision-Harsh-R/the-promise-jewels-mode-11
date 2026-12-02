@@ -4,6 +4,7 @@
 export const adminPageLoaders = {
   DashboardPage: () => import('@/features/dashboard/pages/DashboardPage.jsx'),
   CollectionsPage: () => import('@/features/collections/pages/CollectionsPage.jsx'),
+  RotationPage: () => import('@/features/rotation/pages/RotationPage.jsx'),
   BrandsPage: () => import('@/features/brands/pages/BrandsPage.jsx'),
   ExhibitionsPage: () => import('@/features/exhibitions/pages/ExhibitionsPage.jsx'),
   InquiriesPage: () => import('@/features/inquiries/pages/InquiriesPage.jsx'),
@@ -26,6 +27,7 @@ export const adminPageLoaders = {
 const SEGMENT_TO_PAGE = {
   dashboard: 'DashboardPage',
   collections: 'CollectionsPage',
+  rotation: 'RotationPage',
   team: 'TeamPage',
   brands: 'BrandsPage',
   exhibitions: 'ExhibitionsPage',

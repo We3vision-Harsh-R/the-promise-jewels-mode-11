@@ -1,4 +1,5 @@
 import collectionRepository from "./collection.repository.js";
+import rotationRepository from "../rotation/rotation.repository.js";
 import brandRepository from "../brands/brand.repository.js";
 import { ApiError } from "../../utils/ApiError.js";
 import { generateId } from "../../utils/helpers.js";
@@ -21,22 +22,32 @@ type MulterFiles = { [fieldname: string]: Express.Multer.File[] } | undefined;
 class CollectionService {
   // ---- Public ----
 
-  listPublic(filters: CollectionPublicQuery) {
-    return collectionRepository.findAllActive({
-      brandId: filters.brandId,
-      category: filters.category,
-      featured: filters.featured !== undefined ? filters.featured === "true" : undefined,
-    });
+  async listPublic(filters: CollectionPublicQuery) {
+    // Asked together: the approval list is a separate small query, so it adds
+    // no time to a request that is already waiting on the collections.
+    const [collections, rotatable] = await Promise.all([
+      collectionRepository.findAllActive({
+        brandId: filters.brandId,
+        category: filters.category,
+        featured: filters.featured !== undefined ? filters.featured === "true" : undefined,
+      }),
+      rotationRepository.enabledIds(),
+    ]);
+
+    return collections.map((collection) => ({ ...collection, rotationEnabled: rotatable.has(collection.id) }));
   }
 
   async getPublicBySlug(slug: string) {
-    const collection = await collectionRepository.findBySlugActive(slug);
+    const [collection, rotatable] = await Promise.all([
+      collectionRepository.findBySlugActive(slug),
+      rotationRepository.enabledIds(),
+    ]);
 
     if (!collection) {
       throw new ApiError(404, COLLECTION_MESSAGES.NOT_FOUND);
     }
 
-    return collection;
+    return { ...collection, rotationEnabled: rotatable.has(collection.id) };
   }
 
   // ---- Admin ----

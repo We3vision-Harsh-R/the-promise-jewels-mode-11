@@ -324,7 +324,13 @@ export default function CollectionDetailsPage() {
 
         <div className="mt-[40px] mx-auto grid w-full max-w-[1200px] grid-cols-4 gap-[26px] max-[1199px]:grid-cols-3 max-[767px]:grid-cols-2 max-[991px]:gap-[20px] max-[479px]:gap-[14px]">
           {galleryImages.map((image, i) => (
-            <CategoryCard key={`${gallerySlugPrefix}-${i}`} image={image} showLabel={false} />
+            <CategoryCard
+              key={`${gallerySlugPrefix}-${i}`}
+              image={image}
+              showLabel={false}
+              // Only collections approved in Admin > Rotation; false for the legacy brand/category galleries.
+              rotatable={Boolean(collection?.rotationEnabled)}
+            />
           ))}
         </div>
       </section>

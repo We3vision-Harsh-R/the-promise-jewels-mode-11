@@ -37,6 +37,7 @@ model User {
   announcements    Announcement[] @relation("AnnouncementAuthor")
   notifications    Notification[]
   secureNotes      SecureNote[]
+  rotationChanges  collection_rotation[]
 
 
   @@map("users")
@@ -126,8 +127,23 @@ model collections {
   collection_images collection_images[]
   brands            brands              @relation(fields: [brandId], references: [id])
   users             User                @relation(fields: [createdBy], references: [id])
+  collection_rotation collection_rotation?
 
   /// Lines on a show's stock list that point at this collection.
+}
+
+/// Which collections the admin has approved for the rotate-on-hover/drag effect
+/// on the website. No row means not approved. See
+/// supabase/migrations/20261202_collection_rotation.sql: RLS is on there.
+model collection_rotation {
+  id           String      @id
+  collectionId String      @unique
+  enabled      Boolean     @default(false)
+  updatedBy    String?
+  createdAt    DateTime    @default(now())
+  updatedAt    DateTime    @default(now())
+  collections  collections @relation(fields: [collectionId], references: [id], onDelete: Cascade)
+  users        User?       @relation(fields: [updatedBy], references: [id], onDelete: SetNull)
 }
 
 model exhibition_images {

@@ -1,4 +1,5 @@
 import { useState } from "react";
+import useImageRotation from "@/features/collections/hooks/useImageRotation.js";
 
 /**
  * A single collection tile.
@@ -24,6 +25,10 @@ import { useState } from "react";
  *
  * `showLabel` (default true) — set false to render just the picture, no name.
  * Used by the brand-hover preview grid, where tiles are plain product shots.
+ *
+ * `rotatable` (default false) — lets the visitor turn the picture ±40° with the
+ * mouse, a drag or the arrow keys. Only passed for collections the admin has
+ * approved under Admin > Rotation; without it the card is exactly as before.
  *
  * Usage:
  *   <CategoryCard name="Necklace" image="/images/..." onClick={...} />
@@ -70,7 +75,7 @@ function isCrossOrigin(url) {
   }
 }
 
-export default function CategoryCard({ name, image, onClick, showLabel = true }) {
+export default function CategoryCard({ name, image, onClick, showLabel = true, rotatable = false }) {
   // A collection saved without a picture, or with an address that no longer
   // resolves, keeps the card's shape instead of drawing the browser's broken
   // image glyph.
@@ -82,6 +87,7 @@ export default function CategoryCard({ name, image, onClick, showLabel = true })
   const [look, setLook] = useState("studio");
   const showImage = Boolean(image) && !imageFailed;
   const studio = look === "studio";
+  const { hostRef, turnRef } = useImageRotation(rotatable && showImage);
 
   const handleLoad = (event) => {
     const brightness = edgeBrightness(event.currentTarget);
@@ -96,10 +102,13 @@ export default function CategoryCard({ name, image, onClick, showLabel = true })
 
   return (
     <button
+      ref={hostRef}
       type="button"
       onClick={onClick}
       aria-label={name || "Jewellery photo"}
-      className={`js-cat-card group relative block w-full cursor-pointer overflow-hidden rounded-[24px] [aspect-ratio:3/4] [transition:box-shadow_0.55s_ease,translate_0.55s_cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-[6px] max-[479px]:rounded-[16px] ${
+      // pan-y: a vertical swipe still scrolls the page; only a sideways one turns the picture.
+      style={rotatable ? { touchAction: "pan-y" } : undefined}
+      className={`${rotatable ? "cursor-grab select-none active:cursor-grabbing " : ""}js-cat-card group relative block w-full cursor-pointer overflow-hidden rounded-[24px] [aspect-ratio:3/4] [transition:box-shadow_0.55s_ease,translate_0.55s_cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-[6px] max-[479px]:rounded-[16px] ${
         studio
           ? "border-[1px] border-[#C9A15A]/45 bg-[linear-gradient(165deg,#FFFFFF_0%,#F8F4EA_52%,#EDE2C9_100%)] shadow-[0_18px_40px_-22px_rgba(1,56,59,0.38)] hover:shadow-[0_28px_54px_-22px_rgba(1,56,59,0.5)]"
           : "bg-[#01383B] shadow-[0_20px_44px_-20px_rgba(1,56,59,0.45)] hover:shadow-[0_30px_58px_-20px_rgba(1,56,59,0.55)]"
@@ -115,8 +124,10 @@ export default function CategoryCard({ name, image, onClick, showLabel = true })
 
       {showImage && (
         <img
+          ref={turnRef}
           src={image}
           alt={name || ""}
+          draggable={rotatable ? false : undefined}
           loading="lazy"
           crossOrigin={withCors ? "anonymous" : undefined}
           onLoad={handleLoad}
