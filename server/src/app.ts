@@ -171,7 +171,7 @@ app.use("/images", (req, res, next) => {
   const file = path.resolve(imagesRoot, "." + decodeURIComponent(req.path) + ".webp");
   if (!file.startsWith(imagesRoot + path.sep) || !fs.existsSync(file)) return next();
   res.type("image/webp");
-  res.setHeader("Cache-Control", "public, max-age=86400, must-revalidate");
+  res.setHeader("Cache-Control", "public, max-age=604800, stale-while-revalidate=86400");
   res.sendFile(file, { dotfiles: "deny" }, (err) => { if (err) next(); });
 });
 
@@ -189,7 +189,9 @@ app.use(
       const isFont = /[\\/]fonts[\\/]/.test(filePath);
       res.setHeader(
         "Cache-Control",
-        isFont ? "public, max-age=2592000, immutable" : "public, max-age=86400, must-revalidate",
+        isFont
+          ? "public, max-age=2592000, immutable"
+          : "public, max-age=604800, stale-while-revalidate=86400",
       );
     },
   }),

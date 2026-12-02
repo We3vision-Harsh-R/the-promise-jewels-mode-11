@@ -30,14 +30,13 @@ export default function PageTransition({ children }) {
 
     const tween = gsap.fromTo(
       el,
-      { opacity: 0, y: PAGE_IN.y, filter: `blur(${PAGE_IN.blur}px)` },
+      { opacity: 0, y: PAGE_IN.y },
       {
         opacity: 1,
         y: 0,
-        filter: "blur(0px)",
         duration: PAGE_IN.duration,
         ease: EASE,
-        clearProps: "filter,transform",
+        clearProps: "transform",
         onComplete: () => ScrollTrigger.refresh(),
       }
     );

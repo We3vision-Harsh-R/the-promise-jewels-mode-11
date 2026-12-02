@@ -81,13 +81,23 @@ export default function ClientLayout() {
   // Once the first page has loaded, fetch the others while the browser is idle
   // so every link after this one opens instantly.
   useEffect(() => {
-    if (document.readyState === "complete") {
+    // Not on load: fetching and compiling every other page's code right after
+    // the first screen competes with it for the main thread. It starts when the
+    // visitor first does something (move, scroll, touch, key), or after ten
+    // quiet seconds, so the next click is still instant.
+    const events = ["pointerdown", "pointermove", "scroll", "touchstart", "keydown"];
+    const start = () => {
+      events.forEach((name) => window.removeEventListener(name, start));
+      window.clearTimeout(fallback);
       prefetchPages();
-      return undefined;
-    }
+    };
+    const fallback = window.setTimeout(start, 10000);
+    events.forEach((name) => window.addEventListener(name, start, { once: true, passive: true }));
 
-    window.addEventListener("load", prefetchPages, { once: true });
-    return () => window.removeEventListener("load", prefetchPages);
+    return () => {
+      window.clearTimeout(fallback);
+      events.forEach((name) => window.removeEventListener(name, start));
+    };
   }, []);
 
   return (

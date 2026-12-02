@@ -16,6 +16,7 @@ import { startAdminNetworkRefresh } from "./modules/admin-network/admin-network.
 import { startVisitorTracking } from "./modules/visitors/visitor.service.js";
 import { installResilience } from "./utils/resilience.js";
 import { ensureMasterRole } from "./modules/rbac/rbac.service.js";
+import agentReadyRouter, { servePage } from "./modules/agent-ready/agentReady.routes.js";
 
 // Everything is resolved from the project root — where package.json, /dist and
 // vite.config.js live.
@@ -59,6 +60,10 @@ app.use((req, res, next) => {
         "Dev server is starting…</body>",
     );
 });
+
+// robots.txt, sitemap.xml, llms.txt, Markdown on request, the MCP server and its
+// discovery card. Before the static files so they win over anything in /dist.
+app.use(agentReadyRouter);
 
 // Read the saved list of admin addresses before anyone can ask for the panel:
 // requests that arrive in the first moments wait for it (see adminNetwork).
@@ -163,10 +168,17 @@ if (isProduction) {
 
   // The admin panel is its own page (admin.html) so opening it does not
   // download the public website's code; everything else gets the website's.
-  app.get(/.*/, (req, res) => {
-    res.setHeader("Cache-Control", "no-cache");
-    const page = /^\/admin(\/|$)/.test(req.path) ? "admin.html" : "index.html";
-    res.sendFile(path.join(distDir, page));
+  app.get(/.*/, (req, res, next) => {
+    if (/^\/admin(\/|$)/.test(req.path)) {
+      res.setHeader("Cache-Control", "no-cache");
+      res.sendFile(path.join(distDir, "admin.html"));
+      return;
+    }
+
+    // Everything else is a page of the website: the app shell with that page's
+    // own title, description, structured data and text in it, and a real 404
+    // when there is no such page — see modules/agent-ready.
+    void servePage(req, res, next);
   });
 } else {
   // Development: run Vite inside this same process in middleware mode, so one
