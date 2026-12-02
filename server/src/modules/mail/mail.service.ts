@@ -114,22 +114,28 @@ class MailService {
 
     if (!this.apiKey) {
       logger.warn(
-        `[inquiry-mail] No mail provider configured; enquiry ${inquiry.id} was saved but no email was sent.`,
+        `[inquiry-mail] SKIPPED enquiry ${inquiry.id}: no mail provider configured (RESEND_API_KEY). It was saved and is in the admin panel.`,
       );
       return;
     }
 
     const when = new Date(inquiry.createdAt);
     const zone = env.INQUIRY_NOTIFY_TIMEZONE;
+    const zoneLabel = zone === "Asia/Kolkata" ? "IST" : zone;
+    const submittedAt =
+      when.toLocaleDateString("en-IN", { timeZone: zone, day: "2-digit", month: "short", year: "numeric" }) +
+      ", " +
+      when.toLocaleTimeString("en-IN", { timeZone: zone, hour: "2-digit", minute: "2-digit", hour12: true }) +
+      ` ${zoneLabel}`;
+
     const fields = {
-      date: when.toLocaleDateString("en-IN", { timeZone: zone, day: "2-digit", month: "short", year: "numeric" }),
-      time: when.toLocaleTimeString("en-IN", { timeZone: zone, hour: "2-digit", minute: "2-digit", hour12: true }),
       name: inquiry.name,
-      email: inquiry.email,
       phone: inquiry.phone,
+      email: inquiry.email,
       company: inquiry.company,
       address: inquiry.address,
       message: inquiry.message,
+      submittedAt,
     };
 
     const payload = JSON.stringify({
@@ -137,7 +143,7 @@ class MailService {
       to: env.INQUIRY_NOTIFY_EMAIL,
       // Replying to the email goes straight to the person who wrote in.
       reply_to: inquiry.email,
-      subject: `New Contact Us Inquiry – ${env.SITE_NAME}`,
+      subject: `New Contact Inquiry Received – ${env.SITE_NAME}`,
       html: inquiryHtmlTemplate(fields),
       text: inquiryTextTemplate(fields),
     });
@@ -155,13 +161,18 @@ class MailService {
           signal: AbortSignal.timeout(NOTIFY_TIMEOUT_MS),
         });
 
-        if (response.ok) return;
+        if (response.ok) {
+          // Delivery status for the host's log. Ids only: no customer details.
+          const sent = (await response.json().catch(() => null)) as { id?: string } | null;
+          logger.info(`[inquiry-mail] SENT enquiry ${inquiry.id} (provider id ${sent?.id ?? "unknown"}).`);
+          return;
+        }
 
         const detail = await response.text().catch(() => "");
 
         // A 4xx will not get better by asking again (bad key, unverified sender).
         if (response.status < 500 && response.status !== 429) {
-          logger.error(`[inquiry-mail] Resend rejected enquiry ${inquiry.id} (${response.status}): ${detail}`);
+          logger.error(`[inquiry-mail] FAILED enquiry ${inquiry.id} (provider said ${response.status}): ${detail}`);
           return;
         }
 
@@ -171,7 +182,7 @@ class MailService {
       }
     }
 
-    logger.error(`[inquiry-mail] Gave up emailing enquiry ${inquiry.id}; it is still in the admin panel.`);
+    logger.error(`[inquiry-mail] FAILED enquiry ${inquiry.id}: gave up after retry; it is still in the admin panel.`);
   }
 }
 

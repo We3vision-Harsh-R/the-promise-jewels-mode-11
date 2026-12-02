@@ -169,55 +169,105 @@ const escapeHtml = (value: string) =>
     .replace(/'/g, "&#39;");
 
 export interface InquiryMailFields {
-  date: string;
-  time: string;
   name: string;
-  email: string;
   phone: string;
+  email: string;
   company?: string | null;
   address?: string | null;
   message: string;
+  /** Already formatted, e.g. "02 Dec 2026, 10:59 am IST". */
+  submittedAt: string;
 }
 
 /** The rows shown, in order. Optional ones are left out when the visitor left them blank. */
 const inquiryRows = (f: InquiryMailFields): Array<[string, string]> => {
   const rows: Array<[string, string | null | undefined]> = [
-    ["Date", f.date],
-    ["Time", f.time],
-    ["Name", f.name],
-    ["Email", f.email],
-    ["Phone", f.phone],
+    ["Customer Name", f.name],
+    ["Mobile Number", f.phone],
+    ["Email Address", f.email],
     ["Company", f.company],
-    ["Address", f.address],
-    ["Message", f.message],
+    ["Full Address", f.address],
+    ["Inquiry Message", f.message],
+    ["Submitted On", f.submittedAt],
   ];
 
   return rows.filter((row): row is [string, string] => Boolean(row[1]));
 };
 
+const INTRO = "A new inquiry has been submitted through the Promise Jewels website.";
+const LEAD = "Please find the customer details below:";
+const CLOSING = "Please review and follow up with this inquiry as soon as possible.";
+const SIGN_OFF = "Promise Jewels – Website Notification System";
+
 export const inquiryTextTemplate = (f: InquiryMailFields) =>
   [
-    "A new inquiry has been received on your website.",
+    INTRO,
+    LEAD,
     "",
-    ...inquiryRows(f).map(([label, value]) => `* ${label}: ${value}`),
+    ...inquiryRows(f).map(([label, value]) => `${label}: ${value}`),
+    "",
+    CLOSING,
+    "",
+    "Regards,",
+    SIGN_OFF,
   ].join("\n");
 
-export const inquiryHtmlTemplate = (f: InquiryMailFields) => `
-<!DOCTYPE html>
-<html>
-<head><meta charset="UTF-8" /></head>
-<body style="margin:0;padding:24px;background:#F6F1E7;font-family:Arial,Helvetica,sans-serif;color:#222;">
-<div style="max-width:560px;margin:0 auto;background:#ffffff;border-radius:10px;padding:24px;">
-<p style="margin:0 0 16px;font-size:15px;">A new inquiry has been received on your website.</p>
-<ul style="margin:0;padding-left:18px;font-size:14px;line-height:1.7;">
+/**
+ * Table layout with inline styles only: Gmail, Outlook and Apple Mail ignore
+ * most <style> blocks and all modern layout CSS. The card is fluid up to 600px,
+ * and each detail is a label stacked over its value, so nothing needs a media
+ * query to fit a phone.
+ */
+export const inquiryHtmlTemplate = (f: InquiryMailFields) => `<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>New Contact Inquiry Received</title>
+</head>
+<body style="margin:0;padding:0;background:#F6F1E7;font-family:Arial,Helvetica,sans-serif;color:#222222;">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background:#F6F1E7;">
+<tr>
+<td align="center" style="padding:24px 12px;">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width:600px;background:#ffffff;border-radius:10px;overflow:hidden;">
+<tr>
+<td style="background:#01484C;padding:22px 24px;text-align:center;">
+<span style="font-size:22px;font-weight:bold;color:#ffffff;">Promise Jewels</span><br />
+<span style="font-size:13px;color:#D3B380;">New Contact Inquiry</span>
+</td>
+</tr>
+<tr>
+<td style="padding:24px 24px 8px 24px;font-size:15px;line-height:1.6;">
+${INTRO}<br />${LEAD}
+</td>
+</tr>
+<tr>
+<td style="padding:8px 24px 16px 24px;">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
 ${inquiryRows(f)
   .map(
-    ([label, value]) =>
-      `<li><strong>${label}:</strong> ${escapeHtml(value).replace(/\r?\n/g, "<br>")}</li>`,
+    ([label, value]) => `<tr>
+<td style="padding:10px 0;border-bottom:1px solid #EEE7D8;">
+<div style="font-size:12px;color:#7A6A4F;text-transform:uppercase;letter-spacing:0.5px;">${label}</div>
+<div style="font-size:15px;line-height:1.5;color:#222222;word-break:break-word;">${escapeHtml(value).replace(/\r?\n/g, "<br />")}</div>
+</td>
+</tr>`,
   )
   .join("\n")}
-</ul>
-</div>
+</table>
+</td>
+</tr>
+<tr>
+<td style="padding:8px 24px 24px 24px;font-size:15px;line-height:1.6;">
+${CLOSING}<br /><br />
+Regards,<br />
+<strong>${SIGN_OFF}</strong>
+</td>
+</tr>
+</table>
+</td>
+</tr>
+</table>
 </body>
 </html>
 `;
