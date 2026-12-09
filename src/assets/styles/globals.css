@@ -499,22 +499,32 @@ html.lenis.lenis-stopped {
   border-color: rgba(216, 194, 135, 0.35);
   box-shadow: var(--glass-shadow), 0 0 0 1px rgba(216, 194, 135, 0.08);
 }
-/* ---- Custom cursor -------------------------------------------------------
-   The class is added by CustomCursor.jsx only when it actually mounts (mouse
-   pointer, no reduced-motion preference), so touch devices and keyboard users
-   never lose their native cursor. Scoped to .web-theme so the admin dashboard
-   keeps a normal cursor. */
-.has-custom-cursor .web-theme,
-.has-custom-cursor .web-theme * {
-  cursor: none;
+/* ---- Site cursor ----------------------------------------------------------
+   A normal arrow in the brand colours: deep teal with a gold edge, turning
+   gold with a teal edge over anything clickable. It is the browser's own
+   cursor, so it never lags, and text fields keep their I-beam. Scoped to
+   .web-theme so the admin dashboard keeps the standard cursor. */
+.web-theme,
+.web-theme * {
+  cursor: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='26' height='26' viewBox='0 0 26 26'><path d='M4 3 L4 20.5 L8.6 16.3 L11.7 23 L14.6 21.7 L11.5 15.1 L17.6 15.1 Z' fill='%230B5B5D' stroke='%23C9A15A' stroke-width='1.6' stroke-linejoin='round'/></svg>") 4 3, auto;
 }
 
-/* Anything the visitor can type into keeps its caret cursor — losing the
-   I-beam in a form field is disorienting. */
-.has-custom-cursor .web-theme input,
-.has-custom-cursor .web-theme textarea,
-.has-custom-cursor .web-theme select {
-  cursor: auto;
+.web-theme a,
+.web-theme a *,
+.web-theme button,
+.web-theme button *,
+.web-theme label,
+.web-theme select,
+.web-theme summary,
+.web-theme [role="button"],
+.web-theme [role="button"] *,
+.web-theme [onclick] {
+  cursor: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='26' height='26' viewBox='0 0 26 26'><path d='M4 3 L4 20.5 L8.6 16.3 L11.7 23 L14.6 21.7 L11.5 15.1 L17.6 15.1 Z' fill='%23C9A15A' stroke='%230B5B5D' stroke-width='1.6' stroke-linejoin='round'/></svg>") 4 3, auto;
+}
+
+.web-theme input:not([type="checkbox"]):not([type="radio"]):not([type="submit"]):not([type="button"]),
+.web-theme textarea {
+  cursor: text;
 }
 
 /* ==========================================================================

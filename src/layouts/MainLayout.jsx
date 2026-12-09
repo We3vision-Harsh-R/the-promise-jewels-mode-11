@@ -2,7 +2,6 @@ import { Suspense, useEffect } from "react";
 import { Outlet, useLocation } from "react-router-dom";
 import Navbar from "@/components/common/Navbar.jsx";
 import SmoothScroll from "@/components/common/SmoothScroll.jsx";
-import CustomCursor from "@/components/common/CustomCursor.jsx";
 import SiteContextMenu from "@/components/common/SiteContextMenu.jsx";
 import SelectionHighlight from "@/components/common/SelectionHighlight.jsx";
 import PageTransition from "@/components/common/PageTransition.jsx";
@@ -105,7 +104,6 @@ export default function ClientLayout() {
       {/* Both are render-null and self-disable on touch / reduced-motion, so
           they cost nothing on devices that should not have them. */}
       <SmoothScroll />
-      <CustomCursor />
       <SiteContextMenu />
       <SelectionHighlight />
       <Navbar />
