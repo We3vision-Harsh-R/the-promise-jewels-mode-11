@@ -9,6 +9,7 @@ export interface CreateCollectionDto {
   featured?: boolean;
   displayOrder?: number;
   isActive?: boolean;
+  imageOrder?: string;
 }
 
 export type UpdateCollectionDto = Partial<CreateCollectionDto>;

@@ -31,6 +31,10 @@ export const createCollectionSchema = z.object({
 
   displayOrder: z.coerce.number().int().min(0).optional(),
 
+  // The gallery order picked in the admin panel: a JSON array of photo ids and
+  // "new:<n>" for the n-th photo uploaded with this save, top of the list first.
+  imageOrder: z.string().max(20000).optional(),
+
   isActive: boolFromString,
 });
 

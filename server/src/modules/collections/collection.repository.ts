@@ -108,6 +108,13 @@ findAllAdmin(params: {
     return prisma.collection_images.findUnique({ where: { id } });
   }
 
+  /** Writes each photo its new place in the newest-first order (see NEWEST_IMAGE_FIRST). */
+  setImageTimes(updates: { id: string; createdAt: Date }[]) {
+    return prisma.$transaction(
+      updates.map((u) => prisma.collection_images.update({ where: { id: u.id }, data: { createdAt: u.createdAt } })),
+    );
+  }
+
   deleteImage(id: string) {
     return prisma.collection_images.delete({ where: { id } });
   }

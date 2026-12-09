@@ -187,6 +187,43 @@ async listAdmin(query: CollectionListQuery) {
     await storageService.deleteFileSafe(STORAGE_BUCKETS.COLLECTIONS, path);
   }
 
+  /**
+   * Puts a collection's photos in the order chosen in the admin panel.
+   *
+   * Photos are shown newest first, so the chosen order is stored by giving each
+   * one a creation time that counts down from now. Tokens are photo ids, or
+   * "new:<n>" for the n-th file uploaded in the same save. Anything the list
+   * leaves out keeps its place after the listed ones; unknown tokens are ignored.
+   */
+  private async applyImageOrder(collectionId: string, raw: string | undefined, newIds: string[]) {
+    if (!raw) return;
+
+    let tokens: unknown;
+    try {
+      tokens = JSON.parse(raw);
+    } catch {
+      return;
+    }
+    if (!Array.isArray(tokens)) return;
+
+    const current = await collectionRepository.findById(collectionId);
+    if (!current) return;
+
+    const known: string[] = current.collection_images.map((image: { id: string }) => image.id);
+    const ordered: string[] = [];
+
+    for (const token of tokens) {
+      if (typeof token !== "string") continue;
+      const match = /^new:(\d+)$/.exec(token);
+      const id = match ? newIds[Number(match[1])] : token;
+      if (id && known.includes(id) && !ordered.includes(id)) ordered.push(id);
+    }
+    for (const id of known) if (!ordered.includes(id)) ordered.push(id);
+
+    const base = Date.now();
+    await collectionRepository.setImageTimes(ordered.map((id, index) => ({ id, createdAt: new Date(base - index * 1000) })));
+  }
+
   async create(input: CreateCollectionDto, files: MulterFiles, userId: string) {
     await this.ensureBrandExists(input.brandId);
 
@@ -236,6 +273,7 @@ async listAdmin(query: CollectionListQuery) {
         );
 
         await collectionRepository.addImages(galleryData);
+        await this.applyImageOrder(collection.id, input.imageOrder, galleryData.map((g) => g.id));
       }
 
       await this.saveBrandImages(input.brandId, files);
@@ -277,8 +315,10 @@ async listAdmin(query: CollectionListQuery) {
     const banner = files?.banner?.[0];
     const gallery = files?.images ?? [];
 
+    const { imageOrder, ...fields } = input;
+
     const data: Record<string, unknown> = {
-      ...input,
+      ...fields,
       slug,
       updatedAt: new Date(),
     };
@@ -290,6 +330,8 @@ async listAdmin(query: CollectionListQuery) {
     }
 
     const updatedCollection = await collectionRepository.update(id, data);
+
+    let newImageIds: string[] = [];
 
     if (gallery.length) {
       const startOrder = existing.collection_images.length;
@@ -307,7 +349,10 @@ async listAdmin(query: CollectionListQuery) {
       );
 
       await collectionRepository.addImages(galleryData);
+      newImageIds = galleryData.map((g) => g.id);
     }
+
+    await this.applyImageOrder(id, imageOrder, newImageIds);
 
     await this.saveBrandImages(updatedCollection.brandId, files);
 

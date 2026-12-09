@@ -33,6 +33,9 @@ const EMPTY = {
   gallery: [],
   // Files picked in this session, uploaded with the same Save.
   pendingImages: [],
+  // The order the photos are shown in, as keys ("s:<id>" saved, "p:<url>" new).
+  // Filled in when the admin drags a photo; empty means the default order.
+  galleryOrder: [],
 }
 
 const STATUS_OPTIONS = [
@@ -138,6 +141,36 @@ export default function CollectionsPage() {
     ]
   }, [brands, form.brandId])
 
+  // Every photo in one list, in the order it will have: the admin's own
+  // arrangement where there is one, otherwise new photos first, then the saved
+  // ones (latest upload first). A photo added after an arrangement joins at the top.
+  const galleryItems = useMemo(() => {
+    const defaults = [
+      ...[...form.pendingImages].reverse().map((p) => ({ key: `p:${p.url}`, kind: 'pending', pending: p })),
+      ...form.gallery.map((g) => ({ key: `s:${g.id}`, kind: 'saved', image: g })),
+    ]
+    const byKey = new Map(defaults.map((item) => [item.key, item]))
+    const arranged = form.galleryOrder.filter((k) => byKey.has(k))
+    const placed = new Set(arranged)
+    const fresh = defaults.filter((item) => !placed.has(item.key) && item.kind === 'pending')
+    const rest = defaults.filter((item) => !placed.has(item.key) && item.kind === 'saved')
+    return [...fresh, ...arranged.map((k) => byKey.get(k)), ...rest]
+  }, [form.pendingImages, form.gallery, form.galleryOrder])
+
+  const [dragKey, setDragKey] = useState(null)
+  const [overKey, setOverKey] = useState(null)
+
+  // Moves the dragged photo to where it was dropped.
+  function moveGalleryItem(fromKey, toKey) {
+    if (!fromKey || !toKey || fromKey === toKey) return
+    const keys = galleryItems.map((item) => item.key)
+    const from = keys.indexOf(fromKey)
+    const to = keys.indexOf(toKey)
+    if (from < 0 || to < 0) return
+    keys.splice(to, 0, keys.splice(from, 1)[0])
+    setForm((f) => ({ ...f, galleryOrder: keys }))
+  }
+
   const load = useMemo(
     () =>
       debounce((params) => {
@@ -206,6 +239,14 @@ export default function CollectionsPage() {
         brandLogo: form.logoFile || undefined,
         brandImage: form.imageFile || undefined,
         images: form.pendingImages.length ? form.pendingImages.map((p) => p.file) : undefined,
+        // Saved photos by id, new ones as "new:<n>" (their place in the upload), in display order.
+        imageOrder: galleryItems.length
+          ? JSON.stringify(
+              galleryItems.map((item) =>
+                item.kind === 'saved' ? item.image.id : `new:${form.pendingImages.indexOf(item.pending)}`
+              )
+            )
+          : undefined,
       }
       if (editing) {
         await collectionService.updateCollection(editing.id, payload)
@@ -446,45 +487,69 @@ export default function CollectionsPage() {
               </Field>
             </div>
 
-            <Field label="Gallery" hint="Photos of this collection's categories. Click a star to make one the thumbnail.">
+            <Field label="Gallery" hint="Photos of this collection's categories. Drag a photo to move it to any position (1 is shown first). Click a star to make one the thumbnail.">
               <ImageDrop label="Click or drop images" multiple onFiles={handleGallerySelect} />
               {(form.gallery.length > 0 || form.pendingImages.length > 0) && (
                 <div className="mt-3 flex flex-wrap gap-2">
-                  {/* Newest first: photos chosen now (not yet saved) lead, then the saved ones, latest upload first. */}
-                  {[...form.pendingImages].reverse().map((pending) => (
-                    <div key={pending.url} className="relative h-16 w-16 overflow-hidden rounded-md border border-dashed border-brass-500/60">
-                      <img src={pending.url} alt="" className="h-full w-full object-cover" />
-                      <button
-                        type="button"
-                        onClick={() => removePendingImage(pending.url)}
-                        aria-label="Remove image"
-                        className="absolute right-0.5 top-0.5 rounded-full bg-black/60 p-0.5 text-white hover:bg-rose"
+                  {/* Drag any photo to a new place; the number is its position on the website. */}
+                  {galleryItems.map((item, index) => {
+                    const src = item.kind === 'saved' ? item.image.image_url : item.pending.url
+                    return (
+                      <div
+                        key={item.key}
+                        draggable
+                        onDragStart={(e) => {
+                          setDragKey(item.key)
+                          e.dataTransfer.effectAllowed = 'move'
+                          e.dataTransfer.setData('text/plain', item.key)
+                        }}
+                        onDragOver={(e) => {
+                          e.preventDefault()
+                          e.dataTransfer.dropEffect = 'move'
+                          if (overKey !== item.key) setOverKey(item.key)
+                        }}
+                        onDrop={(e) => {
+                          e.preventDefault()
+                          moveGalleryItem(dragKey, item.key)
+                          setDragKey(null)
+                          setOverKey(null)
+                        }}
+                        onDragEnd={() => {
+                          setDragKey(null)
+                          setOverKey(null)
+                        }}
+                        title="Drag to change the order"
+                        className={`relative h-16 w-16 cursor-grab select-none overflow-hidden rounded-md border active:cursor-grabbing ${
+                          item.kind === 'pending' ? 'border-dashed border-brass-500/60' : 'border-white/15'
+                        } ${dragKey === item.key ? 'opacity-40' : ''} ${
+                          overKey === item.key && dragKey && dragKey !== item.key ? 'ring-2 ring-brass-500' : ''
+                        }`}
                       >
-                        <X size={11} />
-                      </button>
-                    </div>
-                  ))}
-                  {form.gallery.map((image) => (
-                    <div key={image.id} className="relative h-16 w-16 overflow-hidden rounded-md border border-white/15">
-                      <img src={image.image_url} alt={image.alt_text || ''} className="h-full w-full object-cover" />
-                      <button
-                        type="button"
-                        onClick={() => chooseThumbnail(image.id)}
-                        aria-label={image.is_thumbnail ? 'Current thumbnail' : 'Make thumbnail'}
-                        className="absolute left-0.5 top-0.5 rounded-full bg-black/60 p-0.5 text-white hover:bg-brass-500"
-                      >
-                        <Star size={11} fill={image.is_thumbnail ? 'currentColor' : 'none'} />
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => removeSavedImage(image.id)}
-                        aria-label="Remove image"
-                        className="absolute right-0.5 top-0.5 rounded-full bg-black/60 p-0.5 text-white hover:bg-rose"
-                      >
-                        <X size={11} />
-                      </button>
-                    </div>
-                  ))}
+                        <img src={src} alt="" draggable={false} className="h-full w-full object-cover" />
+                        <span className="pointer-events-none absolute bottom-0.5 left-0.5 rounded bg-black/65 px-1 text-[10px] font-medium leading-4 text-white">
+                          {index + 1}
+                        </span>
+                        {item.kind === 'saved' && (
+                          <button
+                            type="button"
+                            onClick={() => chooseThumbnail(item.image.id)}
+                            aria-label={item.image.is_thumbnail ? 'Current thumbnail' : 'Make thumbnail'}
+                            className="absolute left-0.5 top-0.5 rounded-full bg-black/60 p-0.5 text-white hover:bg-brass-500"
+                          >
+                            <Star size={11} fill={item.image.is_thumbnail ? 'currentColor' : 'none'} />
+                          </button>
+                        )}
+                        <button
+                          type="button"
+                          onClick={() => (item.kind === 'saved' ? removeSavedImage(item.image.id) : removePendingImage(item.pending.url))}
+                          aria-label="Remove image"
+                          className="absolute right-0.5 top-0.5 rounded-full bg-black/60 p-0.5 text-white hover:bg-rose"
+                        >
+                          <X size={11} />
+                        </button>
+                      </div>
+                    )
+                  })}
                 </div>
               )}
               {form.pendingImages.length > 0 && (
