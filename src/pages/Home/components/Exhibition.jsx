@@ -22,7 +22,7 @@ const BUNDLED_EXHIBITIONS = [
     id: "rootz",
     name: "ROOTZ",
     logo: "/images/Exhibition/Rootz.webp",
-    title: "Rootz Gems & Jewellery Manufacturers Show",
+    title: "Rootz Gems & Jewellery Manufacturers' Show",
     startDate: "2026-12-04",
     endDate: "2026-12-06",
     dateLabel: "4 – 6 December 2026",

@@ -400,7 +400,7 @@ export default function LoginPage() {
           The sparkle field below gives the same life without lifting the
           ground: points of gold, not clouds of it. */}
 
-      {/* Sparkle field — small twinkling points, jewelry-appropriate */}
+      {/* Sparkle field — small twinkling points, jewellery-appropriate */}
       <div className="pointer-events-none absolute inset-0">
         {SPARKLES.map((s, i) => (
           <span

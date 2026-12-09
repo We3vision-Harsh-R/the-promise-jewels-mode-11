@@ -582,7 +582,7 @@ const HOME_SECTIONS: ContentSection[] = [
         type: "textarea",
         group: "Headline",
         default:
-          "a leading name in the jewelry industry, where craftsmanship meets innovation.",
+          "a leading name in the jewellery industry, where craftsmanship meets innovation.",
         max: LONG,
       },
       // The design paints every unhighlighted word of the headline in one
@@ -605,7 +605,7 @@ const HOME_SECTIONS: ContentSection[] = [
         type: "textarea",
         group: "Paragraph",
         default:
-          "Promise Group encompasses three distinctive sub-brands: CLARICUTS AND LUXIFINE.",
+          "Promise Group encompasses three distinctive sub-brands: CLARICUTS, LUXIFINE and NETRAM JEWELS.",
         max: LONG,
       },
       tint("bodyAccent", "Paragraph — bold ending", "#01383B", "Paragraph"),
@@ -706,17 +706,17 @@ const HOME_SECTIONS: ContentSection[] = [
         {
           title: "Innovation",
           caption:
-            "We continuously develop new jewelry designs, advanced manufacturing techniques, and modern production processes to meet evolving market trends.",
+            "We continuously develop new jewellery designs, advanced manufacturing techniques, and modern production processes to meet evolving market trends.",
         },
         {
           title: "Customer Satisfaction",
           caption:
-            "Every piece of jewelry is crafted with precision to ensure superior quality, timely delivery, and complete customer satisfaction.",
+            "Every piece of jewellery is crafted with precision to ensure superior quality, timely delivery, and complete customer satisfaction.",
         },
         {
           title: "Superior Quality",
           caption:
-            "As a trusted gold jewelry manufacturer, we maintain strict quality standards using premium materials, skilled craftsmanship, and advanced manufacturing technology.",
+            "As a trusted gold jewellery manufacturer, we maintain strict quality standards using premium materials, skilled craftsmanship, and advanced manufacturing technology.",
         },
         {
           title: "Transparency & Ethics",
@@ -1007,7 +1007,7 @@ const ABOUT_SECTIONS: ContentSection[] = [
       eyebrow: "About Us",
       title: "Crafting Trust, One Piece at a Time",
       subtitle:
-        "Promise Jewels has spent over two decades turning gold and precision into pieces that businesses and families trust. From our first workshop to a name recognized across the industry, our story is one of craftsmanship, integrity, and an unwavering promise to deliver quality that speaks for itself.",
+        "Promise Jewels has spent over two decades turning gold and precision into pieces that businesses and families trust. From our first workshop to a name recognised across the industry, our story is one of craftsmanship, integrity, and an unwavering promise to deliver quality that speaks for itself.",
       ctaLabel: "Explore Our Story",
     }),
   },
@@ -1018,13 +1018,13 @@ const ABOUT_SECTIONS: ContentSection[] = [
       "The values listed down the About page — each with its title, its description and its icon.",
     fields: [
       { key: "items.1.title", label: "Title", type: "text", default: "Innovation", group: "Value 1", max: MEDIUM },
-      { key: "items.1.description", label: "Description", type: "textarea", default: "We continuously develop new jewelry designs, advanced manufacturing techniques, and modern production processes to meet evolving market trends.", group: "Value 1", max: LONG },
+      { key: "items.1.description", label: "Description", type: "textarea", default: "We continuously develop new jewellery designs, advanced manufacturing techniques, and modern production processes to meet evolving market trends.", group: "Value 1", max: LONG },
       vector("items.1.icon", "Icon", "/images/icons/innovation.svg", "Value 1", "SVG only — it is drawn as a mask so the colour below applies to it."),
       { key: "items.2.title", label: "Title", type: "text", default: "Customer Satisfaction", group: "Value 2", max: MEDIUM },
-      { key: "items.2.description", label: "Description", type: "textarea", default: "Every piece of jewelry is crafted with precision to ensure superior quality, timely delivery, and complete customer satisfaction.", group: "Value 2", max: LONG },
+      { key: "items.2.description", label: "Description", type: "textarea", default: "Every piece of jewellery is crafted with precision to ensure superior quality, timely delivery, and complete customer satisfaction.", group: "Value 2", max: LONG },
       vector("items.2.icon", "Icon", "/images/icons/Customer satisfaction.svg", "Value 2", undefined),
       { key: "items.3.title", label: "Title", type: "text", default: "Superior Quality", group: "Value 3", max: MEDIUM },
-      { key: "items.3.description", label: "Description", type: "textarea", default: "As a trusted gold jewelry manufacturer, we maintain strict quality standards using premium materials, skilled craftsmanship, and advanced manufacturing technology.", group: "Value 3", max: LONG },
+      { key: "items.3.description", label: "Description", type: "textarea", default: "As a trusted gold jewellery manufacturer, we maintain strict quality standards using premium materials, skilled craftsmanship, and advanced manufacturing technology.", group: "Value 3", max: LONG },
       vector("items.3.icon", "Icon", "/images/icons/Superior Quality.svg", "Value 3", undefined),
       { key: "items.4.title", label: "Title", type: "text", default: "Transparency & Ethics", group: "Value 4", max: MEDIUM },
       { key: "items.4.description", label: "Description", type: "textarea", default: "We believe in honest business practices, ethical sourcing, and long-term partnerships built on trust and integrity.", group: "Value 4", max: LONG },
@@ -1324,7 +1324,7 @@ const ENQUIRY_SECTIONS: ContentSection[] = [
     manage: { label: "Contact details are under Settings", path: "/admin/settings" },
     fields: [
       ...typed({ key: "headingLight", label: "Heading — first words", type: "text", default: "Let's Discuss Your", group: "Heading", max: MEDIUM }),
-      ...typed({ key: "headingBold", label: "Heading — bold words", type: "text", default: "Jewelry Requirements", group: "Heading", max: MEDIUM }),
+      ...typed({ key: "headingBold", label: "Heading — bold words", type: "text", default: "Jewellery Requirements", group: "Heading", max: MEDIUM }),
       picture("panelImage", "Photo on the left", "/images/collection/image_366.png", "Contact card", "A tall picture works best — it fills the card and is dimmed behind the text."),
       { key: "panelTitle", label: "Photo card title", type: "text", default: "Business Inquiry", group: "Contact card", max: MEDIUM },
       { key: "phoneLabel", label: "Phone label", type: "text", default: "Phone", group: "Contact card", max: MEDIUM },
@@ -1344,7 +1344,7 @@ const ENQUIRY_SECTIONS: ContentSection[] = [
       { key: "phonePlaceholder", label: "Phone placeholder", type: "text", default: "Your Phone Number", group: "Placeholders", max: MEDIUM },
       { key: "addressPlaceholder", label: "Address placeholder", type: "text", default: "Your Address / City", group: "Placeholders", max: MEDIUM },
       { key: "noCollectionLabel", label: "Collection list — empty choice", type: "text", default: "No specific collection", group: "Placeholders", max: MEDIUM },
-      { key: "messagePlaceholder", label: "Message placeholder", type: "textarea", default: "Tell us about your jewellery requirements, quantity, customization needs, and timeline.", group: "Placeholders", max: LONG },
+      { key: "messagePlaceholder", label: "Message placeholder", type: "textarea", default: "Tell us about your jewellery requirements, quantity, customisation needs, and timeline.", group: "Placeholders", max: LONG },
       { key: "submitLabel", label: "Send button", type: "text", default: "Send Business Inquiry", group: "Button", max: MEDIUM },
       { key: "submittingLabel", label: "Send button while sending", type: "text", default: "Sending inquiry...", group: "Button", max: MEDIUM },
       { key: "successTitle", label: "Thank-you title", type: "text", default: "Thank you, {name}!", group: "After sending", hint: "{name} is replaced with the visitor's first name.", max: MEDIUM },

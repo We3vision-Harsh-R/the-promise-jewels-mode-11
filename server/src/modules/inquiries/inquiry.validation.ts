@@ -14,8 +14,8 @@ export const createInquirySchema = z.object({
   .min(2, "Name must be at least 2 characters.")
   .max(100)
   .regex(
-    /^[A-Za-z\s.'-]+$/,
-    "Name can only contain letters, spaces, apostrophes, periods, and hyphens."
+    /^[A-Za-z]+(?: [A-Za-z]+)*$/,
+    "Name can only contain letters and spaces."
   ),
 
  email: z

@@ -17,21 +17,21 @@ const PILLARS = [
     icon: "/images/icons/innovation.svg",
     image: "/images/jewellery/image_22.webp",
     description:
-      "We continuously develop new jewelry designs, advanced manufacturing techniques, and modern production processes to meet evolving market trends.",
+      "We continuously develop new jewellery designs, advanced manufacturing techniques, and modern production processes to meet evolving market trends.",
   },
   {
     title: "Customer Satisfaction",
     icon: "/images/icons/Customer satisfaction.svg",
     image: "/images/jewellery/image_56.webp",
     description:
-      "Every piece of jewelry is crafted with precision to ensure superior quality, timely delivery, and complete customer satisfaction.",
+      "Every piece of jewellery is crafted with precision to ensure superior quality, timely delivery, and complete customer satisfaction.",
   },
   {
     title: "Superior Quality",
     icon: "/images/icons/Superior Quality.svg",
     image: "/images/jewellery/image_100.webp",
     description:
-      "As a trusted gold jewelry manufacturer, we maintain strict quality standards using premium materials, skilled craftsmanship, and advanced manufacturing technology.",
+      "As a trusted gold jewellery manufacturer, we maintain strict quality standards using premium materials, skilled craftsmanship, and advanced manufacturing technology.",
   },
   {
     title: "Transparency & Ethics",
@@ -316,7 +316,7 @@ export default function OurPillars() {
     <section
       ref={sectionRef}
       style={CHROME}
-      className="flex min-h-screen w-full items-center bg-white py-[80px] px-[8%] max-[1024px]:py-[60px] max-[430px]:py-[40px] max-[430px]:px-[6%]"
+      className="flex min-h-screen w-full items-center bg-white py-[80px] px-[8%] min-[1025px]:h-[100svh] min-[1025px]:min-h-0 min-[1025px]:py-[clamp(20px,4.5vh,80px)] max-[1024px]:py-[60px] max-[430px]:py-[40px] max-[430px]:px-[6%]"
     >
       <div className="mx-auto grid w-full max-w-[1320px] grid-cols-[1fr_minmax(0,500px)] items-center gap-[90px] max-[1280px]:gap-[60px] max-[1024px]:grid-cols-1 max-[1024px]:gap-0">
         {/* Left — ruler + heading + pillar rows */}
@@ -352,7 +352,7 @@ export default function OurPillars() {
           </div>
 
           <div className="min-w-0 flex-1">
-            <h2 data-reveal className="js-pillar-head mt-0 mb-[46px] text-left text-[4rem] font-light font-ticker leading-[1.08] max-[1024px]:text-[3.2rem] max-[1024px]:mb-[36px] max-[430px]:text-[1.9rem] max-[430px]:mb-[28px]">
+            <h2 data-reveal className="js-pillar-head mt-0 mb-[46px] text-left text-[4rem] min-[1025px]:mb-[clamp(14px,3.6vh,46px)] min-[1025px]:text-[clamp(2.4rem,7.2vh,4rem)] font-light font-ticker leading-[1.08] max-[1024px]:text-[3.2rem] max-[1024px]:mb-[36px] max-[430px]:text-[1.9rem] max-[430px]:mb-[28px]">
               <span
                 className="bg-clip-text text-transparent [-webkit-text-fill-color:transparent]"
                 style={{
@@ -373,7 +373,7 @@ export default function OurPillars() {
               </strong>
             </h2>
 
-            <ul className="flex list-none flex-col gap-[14px] p-0 max-[430px]:gap-[10px]">
+            <ul className="flex list-none flex-col gap-[14px] p-0 min-[1025px]:gap-[clamp(4px,1.2vh,14px)] max-[430px]:gap-[10px]">
               {pillars.map((pillar, index) => {
                 const isActive = index === active;
 
@@ -390,7 +390,7 @@ export default function OurPillars() {
                       type="button"
                       onClick={() => setActive(index)}
                       aria-expanded={isActive}
-                      className={`w-full cursor-pointer rounded-[16px] border-[1px] px-[28px] py-[20px] text-left [transition:border-color_0.55s_ease,background-color_0.55s_ease,box-shadow_0.55s_ease] max-[430px]:rounded-[13px] max-[430px]:px-[18px] max-[430px]:py-[15px] ${
+                      className={`w-full cursor-pointer rounded-[16px] border-[1px] px-[28px] py-[20px] min-[1025px]:py-[clamp(8px,1.9vh,20px)] text-left [transition:border-color_0.55s_ease,background-color_0.55s_ease,box-shadow_0.55s_ease] max-[430px]:rounded-[13px] max-[430px]:px-[18px] max-[430px]:py-[15px] ${
                         isActive
                           ? "border-[var(--pj-accent)] bg-[#FCFAF6] shadow-[0_16px_36px_rgba(1,56,59,0.09)]"
                           : "border-transparent bg-transparent hover:border-[#DCEAE7] hover:bg-[#F6FAF9]"
@@ -440,7 +440,7 @@ export default function OurPillars() {
 
         {/* Right — media. Hidden below 1025px: mobile and tablet show the
             heading boxes only, per the reference. */}
-        <div data-reveal className="js-pillar-media relative aspect-[4/5] w-full overflow-hidden rounded-[28px] bg-[#F1F6F5] shadow-[0_30px_60px_rgba(1,56,59,0.14)] max-[1024px]:hidden">
+        <div data-reveal className="js-pillar-media relative aspect-[4/5] w-full min-[1025px]:h-[min(625px,calc(100svh-clamp(40px,9vh,160px)))] min-[1025px]:w-auto min-[1025px]:justify-self-end overflow-hidden rounded-[28px] bg-[#F1F6F5] shadow-[0_30px_60px_rgba(1,56,59,0.14)] max-[1024px]:hidden">
           {pillars.map((pillar, index) => (
             <img
               key={pillar.title}

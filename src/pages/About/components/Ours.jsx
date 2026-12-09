@@ -10,19 +10,19 @@ const PILLARS = [
     title: "Innovation",
     icon: "/images/icons/innovation.svg",
     description:
-      "We continuously develop new jewelry designs, advanced manufacturing techniques, and modern production processes to meet evolving market trends.",
+      "We continuously develop new jewellery designs, advanced manufacturing techniques, and modern production processes to meet evolving market trends.",
   },
   {
     title: "Customer Satisfaction",
     icon: "/images/icons/Customer satisfaction.svg",
     description:
-      "Every piece of jewelry is crafted with precision to ensure superior quality, timely delivery, and complete customer satisfaction.",
+      "Every piece of jewellery is crafted with precision to ensure superior quality, timely delivery, and complete customer satisfaction.",
   },
   {
     title: "Superior Quality",
     icon: "/images/icons/Superior Quality.svg",
     description:
-      "As a trusted gold jewelry manufacturer, we maintain strict quality standards using premium materials, skilled craftsmanship, and advanced manufacturing technology.",
+      "As a trusted gold jewellery manufacturer, we maintain strict quality standards using premium materials, skilled craftsmanship, and advanced manufacturing technology.",
   },
   {
     title: "Transparency & Ethics",

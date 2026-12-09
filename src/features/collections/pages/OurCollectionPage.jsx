@@ -12,6 +12,7 @@ import BRAND_GALLERIES from "@/services/mock/brandGalleries.js";
 import { useSeoMeta } from "@/features/seo/hooks/useSeoMeta.js";
 import useSectionContent from '@/features/page-content/hooks/usePageContent.js'
 import { HERO_BASE } from '@/components/layout/heroContent.js'
+import { scrollToTarget } from "@/utils/scroll.js"
 import PageSections from '@/features/page-content/PageSections.jsx'
 
 // What this page opens with. The shades and the eighteen turning frames
@@ -154,7 +155,8 @@ export default function OurCollectionPage() {
         ctaText={hero.ctaLabel}
         ringPage="collections"
         logoUrl="/images/PROMISE_LOGO.webp"
-        onCtaClick={() => navigate("/contact")}
+        // Stays on this page and glides down to the collection categories.
+        onCtaClick={() => scrollToTarget(document.getElementById("collections"))}
         socialLinks={social}
         showTicker={false}/>
     ),

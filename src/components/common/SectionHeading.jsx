@@ -6,7 +6,7 @@
  *
  * Usage:
  *   <SectionHeading light="Collection" bold="Description" />
- *   <SectionHeading light="Let's Discuss" bold="Your Jewelry Requirements" />
+ *   <SectionHeading light="Let's Discuss" bold="Your Jewellery Requirements" />
  */
 
 // -webkit-text-fill-color is required alongside text-transparent: Safari

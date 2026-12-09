@@ -28,7 +28,7 @@ const DEFAULT_COLLECTIONS = [
 const FORM_TEXT = {
   panelImage: "/images/collection/image_366.png",
   headingLight: "Let's Discuss Your",
-  headingBold: "Jewelry Requirements",
+  headingBold: "Jewellery Requirements",
   panelTitle: "Business Inquiry",
   phoneLabel: "Phone",
   emailLabel: "Email",
@@ -47,7 +47,7 @@ const FORM_TEXT = {
   phonePlaceholder: "Your Phone Number",
   addressPlaceholder: "Your Address / City",
   noCollectionLabel: "No specific collection",
-  messagePlaceholder: "Tell us about your jewellery requirements, quantity, customization needs, and timeline.",
+  messagePlaceholder: "Tell us about your jewellery requirements, quantity, customisation needs, and timeline.",
   submitLabel: "Send Business Inquiry",
   submittingLabel: "Sending inquiry...",
   successTitle: "Thank you, {name}!",
@@ -235,7 +235,7 @@ function IconInput({ icon, iconTop, children }) {
 }
 
 /**
- * "Let's Discuss Your Jewelry Requirements" — a teal contact panel beside a
+ * "Let's Discuss Your Jewellery Requirements" — a teal contact panel beside a
  * business-inquiry form. Reused on both the collection page (as a section)
  * and the contact page (as the main content).
  *
@@ -301,8 +301,16 @@ export default function InquiryForm({
     },
   });
 
+  // A name is letters and spaces only: digits and symbols are dropped as they
+  // are typed or pasted, so they can never reach the form (the server enforces
+  // the same rule).
+  const clean = {
+    name: (value) => value.replace(/[^A-Za-z ]/g, "").replace(/^ +/, "").replace(/ {2,}/g, " "),
+  };
+
   const update = (field) => (e) => {
-    setForm((prev) => ({ ...prev, [field]: e.target.value }));
+    const value = clean[field] ? clean[field](e.target.value) : e.target.value;
+    setForm((prev) => ({ ...prev, [field]: value }));
     setSubmitError("");
     // Clear a field's error as soon as the user starts correcting it.
     setErrors((prev) => (prev[field] ? { ...prev, [field]: undefined } : prev));
@@ -311,6 +319,7 @@ export default function InquiryForm({
   const validate = () => {
     const next = {};
     if (!form.name.trim()) next.name = "Please enter your full name.";
+    else if (form.name.trim().length < 2) next.name = "Name must be at least 2 letters.";
     if (!form.email.trim()) next.email = "Please enter your email address.";
     else if (!EMAIL_RE.test(form.email.trim())) next.email = "Please enter a valid email address.";
     if (!form.phone.trim()) next.phone = "Please enter your phone number.";
@@ -480,6 +489,8 @@ export default function InquiryForm({
                       type="text"
                       value={form.name}
                       onChange={update("name")}
+                      maxLength={100}
+                      autoComplete="name"
                       placeholder={t.namePlaceholder}
                       {...fieldProps("name", Boolean(errors.name))}
                       className={classNames(inputBase, "pl-[40px]")}

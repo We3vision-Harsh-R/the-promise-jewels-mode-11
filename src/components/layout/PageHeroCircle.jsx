@@ -73,7 +73,7 @@ const CTA_SECONDARY =
  * `showOuterRing` / `showTicker` (both default true) — set either to false
  * to drop that piece entirely. Used on the "Our Collection" page hero,
  * whose Figma has just the logo/tagline/CTA block and skips straight to
- * the brand tabs below it — no rotating jewelry ring, no scrolling
+ * the brand tabs below it — no rotating jewellery ring, no scrolling
  * Claricuts/Luxifine/Netram ticker.
  *
  * `secondaryCtaText` / `onSecondaryCtaClick` are optional and render a second,

@@ -75,11 +75,11 @@ const WELCOME_TEXT = {
   headlineStart: "Welcome to",
   headlineAccent: "Promise Group of Companies,",
   headlineEnd:
-    "a leading name in the jewelry industry, where craftsmanship meets innovation.",
+    "a leading name in the jewellery industry, where craftsmanship meets innovation.",
   bodyStart:
     "With a legacy rooted in excellence and a vision aimed at national prominence,",
   bodyAccent:
-    "Promise Group encompasses three distinctive sub-brands: CLARICUTS AND LUXIFINE.",
+    "Promise Group encompasses three distinctive sub-brands: CLARICUTS, LUXIFINE and NETRAM JEWELS.",
   ctaLabel: "About Us",
 
   // One shade per string, matching what the Editor declares beside each field.

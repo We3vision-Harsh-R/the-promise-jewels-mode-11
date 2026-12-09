@@ -56,6 +56,13 @@ const BRANDS_TEXT = {
 function BrandCard({ brand, index, exploreLabel }) {
   const [imageFailed, setImageFailed] = useState(false);
   const [logoFailed, setLogoFailed] = useState(false);
+  // A wordmark or logo uploaded as the banner is far wider (or taller) than the
+  // frame; cropping it to fill shows a few giant letters. Those are shown whole,
+  // centred on white, instead. Ordinary photographs still fill the frame.
+  const [fit, setFit] = useState("cover");
+  // A wide wordmark logo does not fit a round badge (it shrinks to a few
+  // unreadable pixels), so it gets a pill that is as wide as the mark needs.
+  const [wideLogo, setWideLogo] = useState(false);
   const showImage = brand.image && !imageFailed;
   const showLogo = brand.logoUrl && !logoFailed && brand.logoUrl !== brand.image;
 
@@ -95,7 +102,16 @@ function BrandCard({ brand, index, exploreLabel }) {
             alt=""
             loading="lazy"
             onError={() => setImageFailed(true)}
-            className="absolute inset-0 h-full w-full object-cover [transition:transform_0.9s_cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.05]"
+            onLoad={(event) => {
+              const { naturalWidth: w, naturalHeight: h } = event.currentTarget;
+              const ratio = w / Math.max(1, h);
+              setFit(ratio > 2.2 || ratio < 0.9 ? "contain" : "cover");
+            }}
+            className={
+              fit === "contain"
+                ? "absolute inset-0 h-full w-full bg-white object-contain p-[14%]"
+                : "absolute inset-0 h-full w-full object-cover [transition:transform_0.9s_cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.05]"
+            }
           />
         ) : (
           <span className="absolute inset-0 flex items-center justify-center px-[20px] text-center font-ticker text-[1.3rem] text-[var(--pj-heading)]/30">
@@ -104,13 +120,17 @@ function BrandCard({ brand, index, exploreLabel }) {
         )}
 
         {showLogo && (
-          <span className="absolute left-[16px] top-[16px] flex h-[52px] w-[52px] items-center justify-center overflow-hidden rounded-full bg-white/95 shadow-[0_8px_20px_rgba(1,56,59,0.2)] backdrop-blur-sm max-[479px]:left-[12px] max-[479px]:top-[12px] max-[479px]:h-[44px] max-[479px]:w-[44px]">
+          <span className={`absolute left-[16px] top-[16px] flex items-center justify-center overflow-hidden rounded-full bg-white/95 ${wideLogo ? "h-[40px] px-[14px] max-[479px]:h-[34px] max-[479px]:px-[10px]" : "h-[52px] w-[52px] max-[479px]:h-[44px] max-[479px]:w-[44px]"} shadow-[0_8px_20px_rgba(1,56,59,0.2)] backdrop-blur-sm max-[479px]:left-[12px] max-[479px]:top-[12px]`}>
             <img
               src={logoSrc}
               alt=""
               loading="lazy"
               onError={() => setLogoFailed(true)}
-              className="max-h-[62%] max-w-[68%] object-contain"
+              onLoad={(event) => {
+                const { naturalWidth: w, naturalHeight: h } = event.currentTarget;
+                setWideLogo(w / Math.max(1, h) > 1.7);
+              }}
+              className={wideLogo ? "h-[18px] w-auto max-w-[120px] object-contain max-[479px]:h-[15px]" : "max-h-[62%] max-w-[68%] object-contain"}
             />
           </span>
         )}

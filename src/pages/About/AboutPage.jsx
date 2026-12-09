@@ -21,7 +21,7 @@ const HERO = {
   titleColor: "#01383B",
   titleColorTo: "#286F6F",
   subtitle:
-    "Promise Jewels has spent over two decades turning gold and precision into pieces that businesses and families trust. From our first workshop to a name recognized across the industry, our story is one of craftsmanship, integrity, and an unwavering promise to deliver quality that speaks for itself.",
+    "Promise Jewels has spent over two decades turning gold and precision into pieces that businesses and families trust. From our first workshop to a name recognised across the industry, our story is one of craftsmanship, integrity, and an unwavering promise to deliver quality that speaks for itself.",
   subtitleColor: "#2F6B6B",
   ctaLabel: "Explore Our Story",
   ctaLabelColor: "#FFFFFF",
