@@ -1,13 +1,37 @@
 import HeroCircle from "@/pages/Home/components/Herocircle.jsx";
-import BrandsSection from "@/pages/Home/components/BrandsSection.jsx";
-import FeaturedCollections from "@/pages/Home/components/FeaturedCollections.jsx";
-import OurPillars from "@/pages/Home/components/OurPillars.jsx";
-import HomeBrands from "@/pages/Home/components/HomeBrands.jsx";
-import Exhibition from "@/pages/Home/components/Exhibition.jsx";
-import GrowthSection from "@/pages/Home/components/GrowthSection.jsx";
+import { Suspense, lazy, useEffect } from "react";
+import { ScrollTrigger } from "@/lib/gsap.js";
 import Footer from "@/components/common/Footer.jsx";
 import PageSections from "@/features/page-content/PageSections.jsx";
 import { useSeoMeta } from "@/features/seo/hooks/useSeoMeta.js";
+
+// Everything after the hero is below the fold, so its code is fetched after the
+// first screen instead of with it (see PageSections, which mounts these after
+// the first paint as well).
+const BrandsSection = lazy(() => import("@/pages/Home/components/BrandsSection.jsx"));
+const FeaturedCollections = lazy(() => import("@/pages/Home/components/FeaturedCollections.jsx"));
+const OurPillars = lazy(() => import("@/pages/Home/components/OurPillars.jsx"));
+const HomeBrands = lazy(() => import("@/pages/Home/components/HomeBrands.jsx"));
+const Exhibition = lazy(() => import("@/pages/Home/components/Exhibition.jsx"));
+const GrowthSection = lazy(() => import("@/pages/Home/components/GrowthSection.jsx"));
+
+// A section that arrives after the page has measured itself changes what every
+// pin below it measured; this asks for one (merged) re-measure when it lands.
+function Remeasure() {
+  useEffect(() => {
+    ScrollTrigger.refresh();
+  }, []);
+  return null;
+}
+
+// Its own Suspense boundary: without it the page-level one would hide the whole
+// page, hero included, while a section's code is still arriving.
+const later = (Section) => (
+  <Suspense fallback={null}>
+    <Section />
+    <Remeasure />
+  </Suspense>
+);
 
 /**
  * The home page's sections, keyed as the Editor knows them.
@@ -24,12 +48,12 @@ import { useSeoMeta } from "@/features/seo/hooks/useSeoMeta.js";
  */
 const SECTIONS = {
   hero: () => <HeroCircle />,
-  welcome: () => <BrandsSection />,
-  collections: () => <FeaturedCollections />,
-  pillars: () => <OurPillars />,
-  brands: () => <HomeBrands />,
-  exhibition: () => <Exhibition />,
-  growth: () => <GrowthSection />,
+  welcome: () => later(BrandsSection),
+  collections: () => later(FeaturedCollections),
+  pillars: () => later(OurPillars),
+  brands: () => later(HomeBrands),
+  exhibition: () => later(Exhibition),
+  growth: () => later(GrowthSection),
 };
 
 /**

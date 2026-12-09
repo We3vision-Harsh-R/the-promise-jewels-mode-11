@@ -1,4 +1,4 @@
-import { Fragment, useEffect, useRef } from 'react'
+import { Fragment, useEffect, useRef, useState } from 'react'
 import { ScrollTrigger } from "@/lib/gsap.js"
 
 import CustomSection from '@/features/page-content/CustomSection.jsx'
@@ -44,6 +44,26 @@ export default function PageSections({ page, sections }) {
   // position for the rest of the visit.
   const applied = useRef(null)
 
+  // The first section is what the visitor sees; everything after it is below
+  // the fold. Mounting all of them in the same commit meant every section's
+  // animation setup ran (and forced layout) BEFORE the first paint, which is
+  // most of the time the heading waited to appear. The first section now
+  // paints on its own and the rest mount straight after. A link that targets
+  // a section on this page (#hash) skips this, so its target exists at once.
+  const [deferred, setDeferred] = useState(() => typeof window !== 'undefined' && !window.location.hash)
+  useEffect(() => {
+    if (!deferred) return undefined
+    let inner = 0
+    const outer = requestAnimationFrame(() => {
+      inner = requestAnimationFrame(() => setDeferred(false))
+    })
+    return () => {
+      cancelAnimationFrame(outer)
+      cancelAnimationFrame(inner)
+    }
+  }, [deferred])
+  const held = deferred && order.length > 1
+
   useEffect(() => {
     const signature = order.join('|')
     if (applied.current === null) {
@@ -60,7 +80,8 @@ export default function PageSections({ page, sections }) {
 
   return (
     <>
-      {order.map((key) => {
+      {order.map((key, index) => {
+        if (held && index > 0) return null
         const design = designs.get(key)
         if (design) {
           return <CustomSection key={key} blocks={design.blocks} style={design.style} />
@@ -73,6 +94,9 @@ export default function PageSections({ page, sections }) {
         // of tearing the component down and replaying its entrance.
         return <Fragment key={key}>{render()}</Fragment>
       })}
+      {/* Keeps the page scrollable (and the scrollbar in place) while the
+          sections below the first are still to come, so nothing shifts. */}
+      {held && <div aria-hidden="true" style={{ minHeight: '100vh' }} />}
     </>
   )
 }
