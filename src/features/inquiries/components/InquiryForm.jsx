@@ -399,13 +399,18 @@ export default function InquiryForm({
   />
 
   {/* Teal scrim rather than black — keeps the panel inside the palette */}
-  <div className="absolute inset-0 bg-[#01383B]/20" />
-  <div className="absolute inset-0 bg-gradient-to-b from-transparent via-[#01383B]/25 to-[#01383B]/90" />
+  <div className="absolute inset-0 bg-[#01383B]/30" />
+  {/* Dark enough behind the text that the details read clearly over the jewellery photo,
+      while the top of the card still shows the piece. */}
+  <div
+    className="absolute inset-0"
+    style={{ background: 'linear-gradient(to top, rgba(1,56,59,0.97) 0%, rgba(1,56,59,0.94) 45%, rgba(1,56,59,0.82) 70%, rgba(1,56,59,0.35) 100%)' }}
+  />
 
   {/* Gold hairline inset, matching the card system elsewhere */}
   <span className="pointer-events-none absolute inset-[16px] z-[2] rounded-[26px] border-[1px] border-[#C9A15A]/35 max-[479px]:inset-[11px] max-[479px]:rounded-[18px]" />
 
-  <div className="relative z-[2] flex h-full flex-col justify-end p-[34px] text-white max-[479px]:p-[24px]">
+  <div className="relative z-[2] flex h-full flex-col justify-end p-[34px] text-white [text-shadow:0_1px_6px_rgba(0,0,0,0.45)] max-[479px]:p-[24px]">
             <span className="mb-[12px] block h-px w-[34px] bg-[#C9A15A]" />
             <h3 className="m-0 mb-[26px] font-ticker text-[1.9rem] font-semibold max-[479px]:text-[1.4rem] max-[479px]:mb-[14px]">
               {t.panelTitle}
@@ -417,7 +422,7 @@ export default function InquiryForm({
                   <PhoneIcon />
                 </span>
                 <span>
-                  <span className="block text-[0.66rem] max-[479px]:text-[0.7rem] uppercase tracking-[0.24em] text-[#E8CB92]">{t.phoneLabel}</span>
+                  <span className="block text-[0.72rem] max-[479px]:text-[0.72rem] font-medium uppercase tracking-[0.22em] text-[#F2DDA8]">{t.phoneLabel}</span>
                   <span className="block text-[0.98rem] font-ticker max-[479px]:text-[0.85rem]">{contact.phone}</span>
                 </span>
               </li>
@@ -426,7 +431,7 @@ export default function InquiryForm({
                   <MailIcon />
                 </span>
                 <span>
-                  <span className="block text-[0.66rem] max-[479px]:text-[0.7rem] uppercase tracking-[0.24em] text-[#E8CB92]">{t.emailLabel}</span>
+                  <span className="block text-[0.72rem] max-[479px]:text-[0.72rem] font-medium uppercase tracking-[0.22em] text-[#F2DDA8]">{t.emailLabel}</span>
                   <span className="block break-all text-[0.98rem] font-ticker max-[479px]:text-[0.8rem] max-[479px]:leading-[1.3]">{contact.email}</span>
                 </span>
               </li>
@@ -435,7 +440,7 @@ export default function InquiryForm({
                   <LocationIcon />
                 </span>
                 <span>
-                  <span className="block text-[0.66rem] max-[479px]:text-[0.7rem] uppercase tracking-[0.24em] text-[#E8CB92]">{t.locationLabel}</span>
+                  <span className="block text-[0.72rem] max-[479px]:text-[0.72rem] font-medium uppercase tracking-[0.22em] text-[#F2DDA8]">{t.locationLabel}</span>
                   <span className="block text-[0.98rem] leading-[1.5] font-ticker max-[479px]:text-[0.8rem] max-[479px]:leading-[1.35]">{contact.address}</span>
                 </span>
               </li>
@@ -445,7 +450,7 @@ export default function InquiryForm({
                     <ClockIcon />
                   </span>
                   <span>
-                    <span className="block text-[0.66rem] max-[479px]:text-[0.7rem] uppercase tracking-[0.24em] text-[#E8CB92]">{t.hoursLabel}</span>
+                    <span className="block text-[0.72rem] max-[479px]:text-[0.72rem] font-medium uppercase tracking-[0.22em] text-[#F2DDA8]">{t.hoursLabel}</span>
                     {contact.hours.map((line) => (
                       <span key={line} className="block text-[0.98rem] leading-[1.5] font-ticker max-[479px]:text-[0.8rem] max-[479px]:leading-[1.35]">
                         {line}

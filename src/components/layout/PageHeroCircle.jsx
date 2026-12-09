@@ -183,7 +183,7 @@ export default function PageHeroCircle({
           showOuterRing
             ? `
               [--hero-height:clamp(820px,95vh,1000px)]
-              [--outer-ring-h:clamp(14rem,34vmin,28rem)]
+              [--outer-ring-h:min(clamp(14rem,34vmin,28rem),calc((var(--hero-height)_-_40px)/2.9))]
               [--outer-card-w:clamp(3.8rem,9vmin,7rem)]
               [--outer-card-h:clamp(4.5rem,10vmin,8rem)]
               [--outer-item-w:var(--outer-card-w)]
@@ -246,7 +246,14 @@ export default function PageHeroCircle({
                 : "top-1/2"
             )}
           >
-            <div className="flex flex-col justify-start items-center relative z-[6] text-center px-[1rem] text-[2.3rem]">
+            {/* On a wide screen the words stay inside the turning ring: the width follows the
+                ring's size, so a long title wraps instead of running under the photos. */}
+            <div
+              className={classNames(
+                "flex flex-col justify-start items-center relative z-[6] text-center px-[1rem] text-[2.3rem]",
+                showOuterRing && "w-full min-[1025px]:max-w-[calc(var(--outer-ring-h)*3.1)]"
+              )}
+            >
               <p
                 style={{ backgroundImage: gradient("eyebrow", "#01383B", "#286F6F"), ...typeStyle(c, "eyebrow") }}
                 className="mt-0 mb-[40px] text-[25px] font-[350] tracking-[0.1em] uppercase font-ticker bg-clip-text text-transparent [-webkit-text-fill-color:transparent] min-[768px]:max-[1024px]:text-[20px] min-[768px]:max-[1024px]:mb-[20px] max-[430px]:text-[18px] max-[430px]:mb-[15px]"

@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 
 import Footer from '@/components/common/Footer.jsx'
@@ -80,6 +80,8 @@ export default function BrandDetailPage() {
   // with the slug "our-brand/<brand slug>"; does nothing otherwise.
   useSeoMeta(slug ? `our-brand/${slug}` : '')
   const navigate = useNavigate()
+  // How the brand picture sits in its frame: filled, or shown whole when it is a wordmark.
+  const [imageFit, setImageFit] = useState('cover')
   const text = useSectionContent('brandDetail', 'page', PAGE_TEXT)
   const teamText = useSectionContent('brandDetail', 'team', { byBrand: '{}' })
   const { social } = usePublicSettings()
@@ -145,7 +147,24 @@ export default function BrandDetailPage() {
         <div className="mx-auto grid w-full max-w-[1200px] items-center gap-[56px] min-[992px]:grid-cols-2 max-[991px]:gap-[34px]">
           <div data-reveal className="relative overflow-hidden rounded-[28px] bg-[#F4F8F7] shadow-[0_24px_50px_-18px_rgba(1,56,59,0.35)] [aspect-ratio:4/3]">
             {brand.image ? (
-              <img src={brand.image} alt={brand.name} loading="lazy" className="absolute inset-0 h-full w-full object-cover" />
+              <img
+                src={brand.image}
+                alt={brand.name}
+                loading="lazy"
+                onLoad={(event) => {
+                  // A wordmark saved as the picture is far wider (or taller) than this
+                  // frame; filling it crops the name to a few giant letters. Those are
+                  // shown whole on white. Ordinary photographs still fill the frame.
+                  const { naturalWidth: w, naturalHeight: h } = event.currentTarget
+                  const ratio = w / Math.max(1, h)
+                  setImageFit(ratio > 2.2 || ratio < 0.9 ? 'contain' : 'cover')
+                }}
+                className={
+                  imageFit === 'contain'
+                    ? 'absolute inset-0 h-full w-full bg-white object-contain p-[10%]'
+                    : 'absolute inset-0 h-full w-full object-cover'
+                }
+              />
             ) : null}
             <span className="pointer-events-none absolute inset-[13px] rounded-[18px] border border-[#C9A15A]/35" />
           </div>
