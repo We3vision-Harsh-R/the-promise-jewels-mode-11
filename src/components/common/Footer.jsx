@@ -225,10 +225,12 @@ export default function Footer() {
       {contact.email}
     </p>
   </div>
-  <div className="w-[420px] text-left ml-auto min-[768px]:max-[1024px]:w-full min-[768px]:max-[1024px]:ml-0 max-[430px]:w-full max-[430px]:ml-0">
-    <p className="mt-0 mb-[6px] flex items-center text-[1.2rem] leading-[1.5] text-[#1a1a1a] min-[768px]:max-[1024px]:text-[1rem] max-[430px]:text-[0.8rem] max-[430px]:leading-[1.4]">
-      <img src="/Icons/boxicons--location.svg" alt="" className="mr-[10px] w-[1em] h-[1em] shrink-0" />
-      {contact.address}
+  <div className="w-[460px] text-left ml-auto min-[768px]:max-[1024px]:w-full min-[768px]:max-[1024px]:ml-0 max-[430px]:w-full max-[430px]:ml-0">
+    {/* The pin sits beside the FIRST line, not the middle of a wrapped address, and a
+        " - " inside the address never starts a line of its own. */}
+    <p className="mt-0 mb-[6px] flex items-start text-[1.2rem] leading-[1.5] text-[#1a1a1a] [text-wrap:pretty] min-[768px]:max-[1024px]:text-[1rem] max-[430px]:text-[0.8rem] max-[430px]:leading-[1.4]">
+      <img src="/Icons/boxicons--location.svg" alt="" className="mr-[10px] mt-[0.25em] w-[1em] h-[1em] shrink-0" />
+      <span>{String(contact.address ?? '').split(/(\S+\s+\S+\s+-\s+\S+)/).map((part, n) => (n % 2 ? <span key={n} className="whitespace-nowrap">{part}</span> : part))}</span>
     </p>
   </div>
 </div>

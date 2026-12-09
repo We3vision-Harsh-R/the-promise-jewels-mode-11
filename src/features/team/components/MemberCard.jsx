@@ -1,4 +1,5 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
+import { downscaleImage } from '@/utils/downscale.js'
 
 /** "Bharat Jogani" -> "BJ". Shown when a person has no photograph. */
 function initialsOf(name) {
@@ -23,18 +24,54 @@ export default function MemberCard({ member }) {
   const [failed, setFailed] = useState(false)
   const showPhoto = Boolean(member.photoUrl) && !failed
 
+  // The photograph is shrunk to the size this card shows it at (see downscale.js),
+  // so it stays clean and natural instead of sparkling or smearing when the card
+  // is small. Until that copy is ready, and if it cannot be made, the original shows.
+  const cardRef = useRef(null)
+  const [resized, setResized] = useState(null)
+
+  useEffect(() => {
+    const card = cardRef.current
+    if (!card || !member.photoUrl) return undefined
+    let cancelled = false
+    let timer
+
+    const run = () => {
+      const width = card.getBoundingClientRect().width
+      if (!width) return
+      downscaleImage(member.photoUrl, width).then((url) => {
+        if (!cancelled) setResized(url)
+      })
+    }
+
+    run()
+    const observer = new ResizeObserver(() => {
+      clearTimeout(timer)
+      timer = setTimeout(run, 200)
+    })
+    observer.observe(card)
+
+    return () => {
+      cancelled = true
+      clearTimeout(timer)
+      observer.disconnect()
+    }
+  }, [member.photoUrl])
+
   return (
     <article
+      ref={cardRef}
       data-reveal
       className="group relative w-full overflow-hidden rounded-[26px] bg-[#01383B] [aspect-ratio:3/4] shadow-[0_24px_50px_-18px_rgba(1,56,59,0.5)] [transition:box-shadow_0.55s_ease,translate_0.55s_cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-[6px] hover:shadow-[0_34px_62px_-18px_rgba(1,56,59,0.6)] max-[479px]:rounded-[20px]"
     >
       {showPhoto ? (
         <img
-          src={member.photoUrl}
+          src={resized || member.photoUrl}
+          decoding="async"
           alt={`${member.name}, ${member.designation}`}
           loading="lazy"
           onError={() => setFailed(true)}
-          className="absolute inset-0 h-full w-full object-cover object-top [transition:transform_0.9s_cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.05]"
+          className="absolute inset-0 h-full w-full object-cover object-top [backface-visibility:hidden] [transition:transform_0.9s_cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.05]"
         />
       ) : (
         <span
