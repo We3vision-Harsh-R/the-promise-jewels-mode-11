@@ -173,28 +173,19 @@ app.use("/images", (req, res, next) => {
   const file = path.resolve(imagesRoot, "." + decodeURIComponent(req.path) + ".webp");
   if (!file.startsWith(imagesRoot + path.sep) || !fs.existsSync(file)) return next();
   res.type("image/webp");
-  res.setHeader("Cache-Control", "public, max-age=2592000, stale-while-revalidate=86400");
+  res.setHeader("Cache-Control", "public, max-age=31536000, immutable");
   res.sendFile(file, { dotfiles: "deny" }, (err) => { if (err) next(); });
 });
 
-// Unlike /dist these filenames are hand-written and stable, so they cannot be
-// cached forever — replacing a photo keeps its name. Thirty days of freshness with
-// must-revalidate afterwards keeps repeat views instant while letting a
-// replaced image appear within a day (a hard refresh shows it immediately).
+// Unlike /dist these filenames are hand-written and stable, so they are not
+// fingerprinted. They are kept for a year anyway (what PageSpeed asks for), so a
+// file that is REPLACED must be saved under a NEW name — the way every upload to
+// storage already is — or visitors keep the old one until a hard refresh.
 app.use(
   express.static("public", {
     dotfiles: "deny",
-    setHeaders(res, filePath) {
-      // Typefaces are never swapped under the same name, so they are kept for a
-      // month — the first screen is set in them and they should not be asked
-      // for again. Everything else keeps the one-day rule above.
-      const isFont = /[\\/]fonts[\\/]/.test(filePath);
-      res.setHeader(
-        "Cache-Control",
-        isFont
-          ? "public, max-age=2592000, immutable"
-          : "public, max-age=2592000, stale-while-revalidate=86400",
-      );
+    setHeaders(res) {
+      res.setHeader("Cache-Control", "public, max-age=31536000, immutable");
     },
   }),
 );
