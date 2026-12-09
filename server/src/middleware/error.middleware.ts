@@ -80,7 +80,11 @@ export const errorMiddleware = (
   // 503, not 500: nothing is wrong with the request, the database is simply
   // not answering, and a caller that retries later is doing the right thing.
   if (err instanceof Prisma.PrismaClientInitializationError) {
-    logger.error("[DB] unreachable", err.errorCode ?? "", err.message);
+    logger.error(
+      "[DB] unreachable",
+      JSON.stringify({ code: err.errorCode ?? null, method: req.method, path: req.path }),
+      err.message,
+    );
 
     res.status(503).json({
       success: false,
@@ -89,6 +93,30 @@ export const errorMiddleware = (
         "keeps happening, the database may be paused or unreachable.",
       errors: null,
     });
+    return;
+  }
+
+  // The database is reachable but has no free connection: Supabase's pooler
+  // caps clients (15 on the free plan) and says "(EMAXCONNSESSION) max clients
+  // reached" / "too many connections", or Prisma's own pool timed out waiting.
+  // Prisma raises these as an UNKNOWN request error, which used to fall through
+  // to the catch-all as an unexplained 500. Same answer as unreachable: 503,
+  // retry shortly.
+  if (isConnectionExhausted(err)) {
+    logger.error(
+      "[DB] connection pool exhausted",
+      JSON.stringify({ method: req.method, path: req.path }),
+      err.message,
+    );
+
+    res
+      .status(503)
+      .set("Retry-After", "2")
+      .json({
+        success: false,
+        message: "The database is busy. Try again in a moment.",
+        errors: null,
+      });
     return;
   }
 
@@ -109,12 +137,31 @@ export const errorMiddleware = (
     };
 
     const mapped = known[err.code];
+    const dbReference = Math.random().toString(36).slice(2, 10);
 
-    logger.error("[DB]", err.code, err.message);
+    // `meta` names the table / column / constraint involved (P2021 table
+    // missing, P2022 column missing, P2002 unique field) and never a value, so
+    // it is what turns "500" into "the production database is behind the
+    // schema" without exposing anything.
+    logger.error(
+      "[DB]",
+      JSON.stringify({
+        reference: dbReference,
+        code: err.code,
+        meta: err.meta ?? null,
+        method: req.method,
+        path: req.path,
+      }),
+      err.message,
+    );
 
     res.status(mapped?.status ?? 500).json({
       success: false,
-      message: mapped?.message ?? "Something went wrong.",
+      message:
+        mapped?.message ??
+        (isProduction
+          ? `Something went wrong. Reference ${dbReference}.`
+          : "Something went wrong."),
       errors: null,
     });
     return;
@@ -129,6 +176,7 @@ export const errorMiddleware = (
     "[UNHANDLED]",
     JSON.stringify({
       reference,
+      name: err?.name,
       method: req.method,
       path: req.path,
       message: err?.message,
@@ -173,4 +221,17 @@ function redact(message?: string): string | undefined {
     // POSIX: /foo/bar/baz.ts -> baz.ts
     .replace(/(?:\/[\w.-]+)+\/([\w.-]+)/g, "$1")
     .trim();
+}
+
+/** The pooler or Prisma's own pool ran out of connections. */
+function isConnectionExhausted(err: Error): boolean {
+  if (
+    !(err instanceof Prisma.PrismaClientUnknownRequestError) &&
+    !(err instanceof Prisma.PrismaClientKnownRequestError)
+  ) {
+    return false;
+  }
+  return /EMAXCONN|max clients reached|too many (clients|connections)|remaining connection slots|Timed out fetching a new connection|Can't reach database server/i.test(
+    err.message ?? "",
+  );
 }

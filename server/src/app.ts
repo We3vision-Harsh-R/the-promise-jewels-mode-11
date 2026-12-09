@@ -20,6 +20,7 @@ import { EMBED_HOSTS } from "./modules/blog/blog.sanitize.js";
 import routes from "./routes/index.js";
 import { publicCache } from "./middleware/publicCache.middleware.js";
 import { adminNetwork } from "./middleware/adminNetwork.middleware.js";
+import { prisma } from "./database/prisma.js";
 
 const app = express();
 
@@ -215,6 +216,21 @@ app.get("/api/health", (_req, res) => {
 // routes so it covers every one of them. The credential endpoints carry a far
 // tighter limit of their own — see auth.routes.ts.
 app.use("/api", apiLimiter);
+
+// Can the app reach its database? One word of answer - no version, no host, no
+// error text - so it is safe to leave public, and it is what an uptime monitor
+// or a deploy check should call: /api/health alone says the PROCESS is up while
+// every data endpoint is failing. After the limiter so it cannot be used to
+// hammer the database.
+app.get("/api/health/db", async (_req, res) => {
+  res.set("Cache-Control", "no-store");
+  try {
+    await prisma.$queryRaw`SELECT 1`;
+    res.status(200).json({ success: true, message: "ok" });
+  } catch {
+    res.status(503).json({ success: false, message: "database unavailable" });
+  }
+});
 
 // Express hands a handler an ARRAY when a query parameter is repeated
 // (`?status=a&status=b`), and every caller here expects a string. Those values

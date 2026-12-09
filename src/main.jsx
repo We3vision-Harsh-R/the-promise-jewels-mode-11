@@ -6,7 +6,7 @@ import App from '@/app/App.jsx'
 import { registerWebMcpTools } from '@/services/webmcp.js'
 
 
-import "@/assets/styles/globals.css";
+import "@/assets/styles/public.css";
 
 createRoot(document.getElementById('root')).render(
   <StrictMode>

@@ -1,0 +1,10 @@
+/* Stylesheet root for the ADMIN panel (src/admin-main.jsx).
+   Tailwind scans the whole project here, so every utility the panel uses is
+   present; the panel's own rules live in admin-panel.css. */
+@layer overrides, bootstrap, theme, base, components, utilities;
+@import "tailwindcss";
+@import "./utilities.css";
+@import "./bootstrap.pruned.css" layer(bootstrap);
+@import "./variables.css";
+@import "./globals.css";
+@import "./admin-panel.css";

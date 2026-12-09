@@ -15,6 +15,7 @@ import { describeAdminNetwork } from "./middleware/adminNetwork.middleware.js";
 import { startAdminNetworkRefresh } from "./modules/admin-network/admin-network.service.js";
 import { startVisitorTracking } from "./modules/visitors/visitor.service.js";
 import { installResilience } from "./utils/resilience.js";
+import { runBootCheck } from "./utils/bootCheck.js";
 import { ensureMasterRole } from "./modules/rbac/rbac.service.js";
 import agentReadyRouter, { servePage } from "./modules/agent-ready/agentReady.routes.js";
 
@@ -111,6 +112,10 @@ const httpServer = app.listen(env.PORT, () => {
 
   // Batches visitor pings into the database and clears out old history.
   startVisitorTracking();
+
+  // Production only: names (never values) of whatever is wrong with this
+  // deploy - a missing build, an unset variable, a database behind the schema.
+  if (isProduction) runBootCheck(projectRoot);
 });
 
 // Socket timeouts, crash guards and graceful shutdown. Installed immediately
@@ -148,6 +153,38 @@ if (isProduction) {
   // names the current hashed bundles, so a stale copy would keep pointing at
   // the previous deploy's assets.
   const YEAR_SECONDS = 31536000;
+
+  // Pre-compressed copies (<file>.br / <file>.gz, made at build time by the
+  // precompress plugin in vite.config.js) are sent as they are, so the
+  // compression middleware never spends CPU on the hashed bundles.
+  app.use("/assets", (req, res, next) => {
+    if (req.method !== "GET" && req.method !== "HEAD") return next();
+    const accept = String(req.headers["accept-encoding"] || "");
+    const encoding = /\bbr\b/.test(accept) ? "br" : /\bgzip\b/.test(accept) ? "gz" : null;
+    const ext = path.extname(req.path).toLowerCase();
+    if (!encoding || !/^\.(js|css|svg|json)$/.test(ext)) return next();
+    const root = path.join(distDir, "assets");
+    let rel: string;
+    try {
+      rel = decodeURIComponent(req.path);
+    } catch {
+      return next();
+    }
+    const file = path.resolve(root, "." + rel);
+    if (!file.startsWith(root + path.sep)) return next();
+    const packed = `${file}.${encoding}`;
+    if (!fs.existsSync(packed)) return next();
+    res.vary("Accept-Encoding");
+    res.setHeader("Content-Encoding", encoding === "br" ? "br" : "gzip");
+    res.setHeader("Cache-Control", `public, max-age=${YEAR_SECONDS}, immutable`);
+    res.type(ext);
+    res.sendFile(packed, { dotfiles: "deny" }, (err) => {
+      if (err) {
+        res.removeHeader("Content-Encoding");
+        next();
+      }
+    });
+  });
 
   app.use(
     express.static(distDir, {

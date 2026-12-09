@@ -209,6 +209,9 @@ export default function PageHeroCircle({
         <div className="relative w-full h-full">
           {/* Outer circle */}
           {showOuterRing && (
+            // The ring runs off the bottom of the hero. A soft fade over the last stretch
+            // lets each photo melt away there instead of being sliced by a hard edge.
+            <div className="pointer-events-none absolute inset-0 z-[2] min-[431px]:[mask-image:linear-gradient(to_bottom,#000_0,#000_calc(100%-120px),transparent_100%)] min-[431px]:[-webkit-mask-image:linear-gradient(to_bottom,#000_0,#000_calc(100%-120px),transparent_100%)]">
             <div className="absolute left-1/2 top-full z-[2] max-[430px]:top-1/2 max-[430px]:[transform:translateY(-50%)]">
               <div className="relative z-[2] scale-[1.4] min-[768px]:max-[1024px]:scale-100 max-[430px]:scale-100">
                 <div ref={outerRef} className="relative flex items-center justify-center">
@@ -234,6 +237,7 @@ export default function PageHeroCircle({
                   ))}
                 </div>
               </div>
+            </div>
             </div>
           )}
 

@@ -30,8 +30,10 @@ function drawTo(source, width, height) {
 }
 
 export function downscaleImage(src, cssWidth) {
-  const dpr = Math.min(window.devicePixelRatio || 1, 2)
-  const target = Math.max(240, Math.ceil((cssWidth * dpr) / STEP) * STEP)
+  // Always at least twice the shown size: that margin is what keeps a small card
+  // sharp on an ordinary screen and on a high-density one alike.
+  const dpr = Math.min(Math.max(window.devicePixelRatio || 1, 2), 3)
+  const target = Math.max(480, Math.ceil((cssWidth * dpr) / STEP) * STEP)
   const key = `${src}|${target}`
   if (cache.has(key)) return cache.get(key)
 
@@ -56,7 +58,15 @@ export function downscaleImage(src, cssWidth) {
           source = drawTo(source, cw, ch)
         }
         const finalCanvas = drawTo(source, target, Math.round((ch * target) / cw))
-        finalCanvas.toBlob((blob) => resolve(blob ? URL.createObjectURL(blob) : null), 'image/jpeg', 0.92)
+        finalCanvas.toBlob((blob) => {
+          if (!blob) return resolve(null)
+          const url = URL.createObjectURL(blob)
+          // Decoded before it is handed over, so the card never flashes empty
+          // while the smaller copy takes the place of the original.
+          const ready = new Image()
+          ready.src = url
+          ready.decode().then(() => resolve(url), () => resolve(null))
+        }, 'image/jpeg', 0.95)
       } catch {
         // A picture the page may not read (no cross-origin permission): keep the original.
         resolve(null)

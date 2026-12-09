@@ -4,7 +4,7 @@ import { BrowserRouter, Routes, Route } from 'react-router-dom'
 import Providers from '@/app/providers.jsx'
 import AdminRoutes from '@/app/routes/AdminRoutes.jsx'
 
-import '@/assets/styles/globals.css'
+import '@/assets/styles/admin.css'
 import { preloadAdminPage } from '@/app/routes/adminPageLoaders.js'
 import { getSession } from '@/features/auth/auth.api.js'
 import { prefetchDashboard } from '@/features/dashboard/dashboard.api.js'
