@@ -78,6 +78,12 @@ function BrandFrame({ brand, index }) {
   // brand with no image at all gets.
   const [imageFailed, setImageFailed] = useState(false);
   const [logoFailed, setLogoFailed] = useState(false);
+  // A wordmark or logo saved as the banner is far wider (or taller) than the
+  // frame; filling the frame crops it to a few giant letters. Those are shown
+  // whole on white instead. Ordinary photographs still fill the frame.
+  const [fit, setFit] = useState("cover");
+  // A wide wordmark logo is unreadable in a round badge, so it gets a pill.
+  const [wideLogo, setWideLogo] = useState(false);
   const showImage = brand.image && !imageFailed;
   const showLogo =
     brand.logoUrl && !logoFailed && brand.logoUrl !== brand.image;
@@ -106,7 +112,16 @@ function BrandFrame({ brand, index }) {
               alt={brand.name}
               loading="lazy"
               onError={() => setImageFailed(true)}
-              className="js-brand-image h-[115%] w-full object-cover will-change-transform"
+              onLoad={(event) => {
+                const { naturalWidth: w, naturalHeight: h } = event.currentTarget;
+                const ratio = w / Math.max(1, h);
+                setFit(ratio > 2.2 || ratio < 0.9 ? "contain" : "cover");
+              }}
+              className={
+                fit === "contain"
+                  ? "js-brand-image h-full w-full bg-white object-contain p-[12%] will-change-transform"
+                  : "js-brand-image h-[115%] w-full object-cover will-change-transform"
+              }
             />
           ) : (
             /* No banner, no gallery, no logo saved yet. The frame keeps its
@@ -120,13 +135,23 @@ function BrandFrame({ brand, index }) {
           {/* Logo badge, only when one is uploaded. Sits on the photo so the
               mark and the picture read as one brand card. */}
           {showLogo && (
-            <span className="absolute left-[18px] top-[18px] flex h-[54px] w-[54px] items-center justify-center overflow-hidden rounded-full bg-white/95 shadow-[0_8px_20px_rgba(1,56,59,0.18)] backdrop-blur-sm max-[430px]:left-[12px] max-[430px]:top-[12px] max-[430px]:h-[42px] max-[430px]:w-[42px]">
+            <span
+              className={`absolute left-[18px] top-[18px] flex items-center justify-center overflow-hidden rounded-full bg-white/95 shadow-[0_8px_20px_rgba(1,56,59,0.18)] backdrop-blur-sm max-[430px]:left-[12px] max-[430px]:top-[12px] ${
+                wideLogo
+                  ? "h-[40px] px-[14px] max-[430px]:h-[34px] max-[430px]:px-[10px]"
+                  : "h-[54px] w-[54px] max-[430px]:h-[42px] max-[430px]:w-[42px]"
+              }`}
+            >
               <img
                 src={brand.logoUrl}
                 alt={`${brand.name} logo`}
                 loading="lazy"
                 onError={() => setLogoFailed(true)}
-                className="h-[74%] w-[74%] object-contain"
+                onLoad={(event) => {
+                  const { naturalWidth: w, naturalHeight: h } = event.currentTarget;
+                  setWideLogo(w / Math.max(1, h) > 1.7);
+                }}
+                className={wideLogo ? "h-[18px] w-auto max-w-[120px] object-contain max-[430px]:h-[15px]" : "h-[74%] w-[74%] object-contain"}
               />
             </span>
           )}
