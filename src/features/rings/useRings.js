@@ -85,6 +85,18 @@ const num = (value, fallback, min, max) => {
   return Number.isFinite(n) ? Math.min(max, Math.max(min, n)) : fallback
 }
 
+// A ring card is at most ~160 CSS px wide (about 480 px on a 3x screen, 576 with headroom), but the
+// stored originals are 1000-1300 px. Photographs kept in storage are asked for
+// through /img-opt at the width the card needs - more when the photograph is
+// zoomed in on, since only part of it shows then. The server never upscales and
+// falls back to the original address if anything goes wrong.
+const STORAGE_PATH = '/storage/v1/object/public/'
+function sizedSrc(src, zoom) {
+  if (typeof src !== 'string' || !src.startsWith('https://') || !src.includes(STORAGE_PATH)) return src
+  const width = Math.round(576 * (num(zoom, 100, 100, 300) / 100))
+  return `/img-opt?src=${encodeURIComponent(src)}&w=${width}`
+}
+
 /** The CSS that matches one photograph to its neighbours. Undefined when untouched. */
 export function frameStyle(content, n) {
   const brightness = num(content[`${n}.brightness`], 100, 40, 160)
@@ -128,7 +140,7 @@ export default function useRingPhotos(place, ring = 'outer') {
     for (let n = 1; n <= COUNT[ring]; n += 1) {
       frames.push({
         n,
-        src: content[`${n}`],
+        src: sizedSrc(content[`${n}`], content[`${n}.zoom`]),
         enabled: content[`${n}.enabled`] !== 'false',
         style: frameStyle(content, n),
       })

@@ -18,6 +18,7 @@ import { notFoundMiddleware } from "./middleware/notFound.middleware.js";
 import { normaliseQuery } from "./middleware/validation.middleware.js";
 import { EMBED_HOSTS } from "./modules/blog/blog.sanitize.js";
 import routes from "./routes/index.js";
+import { ringImage } from "./middleware/ringImage.middleware.js";
 import { publicCache } from "./middleware/publicCache.middleware.js";
 import { adminNetwork } from "./middleware/adminNetwork.middleware.js";
 import { prisma } from "./database/prisma.js";
@@ -172,12 +173,12 @@ app.use("/images", (req, res, next) => {
   const file = path.resolve(imagesRoot, "." + decodeURIComponent(req.path) + ".webp");
   if (!file.startsWith(imagesRoot + path.sep) || !fs.existsSync(file)) return next();
   res.type("image/webp");
-  res.setHeader("Cache-Control", "public, max-age=604800, stale-while-revalidate=86400");
+  res.setHeader("Cache-Control", "public, max-age=2592000, stale-while-revalidate=86400");
   res.sendFile(file, { dotfiles: "deny" }, (err) => { if (err) next(); });
 });
 
 // Unlike /dist these filenames are hand-written and stable, so they cannot be
-// cached forever — replacing a photo keeps its name. A day of freshness with
+// cached forever — replacing a photo keeps its name. Thirty days of freshness with
 // must-revalidate afterwards keeps repeat views instant while letting a
 // replaced image appear within a day (a hard refresh shows it immediately).
 app.use(
@@ -192,7 +193,7 @@ app.use(
         "Cache-Control",
         isFont
           ? "public, max-age=2592000, immutable"
-          : "public, max-age=604800, stale-while-revalidate=86400",
+          : "public, max-age=2592000, stale-while-revalidate=86400",
       );
     },
   }),
@@ -204,6 +205,9 @@ app.use(cookieParser());
 // Closes the website to anyone who is not signed in (SITE_PRIVATE) and tells
 // search engines not to list it. See privateSite.middleware.ts.
 app.use(privateSite);
+
+// Right-sized copies of the ring photographs — see ringImage.middleware.ts.
+app.get("/img-opt", ringImage);
 
 // Health check. Deliberately says nothing about versions, uptime or the
 // database — a health endpoint is reconnaissance if it reports internals.
