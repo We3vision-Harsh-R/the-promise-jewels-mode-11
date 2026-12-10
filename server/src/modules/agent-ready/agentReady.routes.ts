@@ -196,6 +196,45 @@ function readTemplate(): string {
 }
 
 /**
+ * Which built file holds the code of the page a path opens. Pages are loaded on
+ * demand, so without this hint the browser only learns the file's name after the
+ * app has booted and the router asks for it - one more round trip on a slow
+ * connection. Naming it in the document lets it download alongside the rest.
+ */
+const PAGE_CHUNKS: Record<string, [list: string, detail: string]> = {
+  aboutpage: ["AboutPage", "AboutPage"],
+  "our-team": ["OurTeamPage", "OurTeamPage"],
+  "our-brand": ["OurBrandsPage", "BrandDetailPage"],
+  "our-collection": ["OurCollectionPage", "CollectionDetailsPage"],
+  contact: ["ContactPage", "ContactPage"],
+  exhibition: ["ExhibitionPage", "ExhibitionDetailPage"],
+  blog: ["BlogListPage", "BlogPostPage"],
+};
+
+let chunkCache: { mtime: number; files: string[] } | null = null;
+
+function pageChunkHint(urlPath: string): string {
+  try {
+    const parts = urlPath.toLowerCase().split("/").filter(Boolean);
+    const entry = parts.length ? PAGE_CHUNKS[parts[0]] : undefined;
+    if (!entry) return "";
+    const dir = path.join(projectRoot, "dist", "assets");
+    const mtime = fs.statSync(dir).mtimeMs;
+    if (!chunkCache || chunkCache.mtime !== mtime) chunkCache = { mtime, files: fs.readdirSync(dir) };
+    // Every one of these pages opens with the shared hero circle, which the
+    // browser would otherwise find only after the page's own file has run.
+    const names = [parts.length > 1 ? entry[1] : entry[0], "PageHeroCircle"];
+    return names
+      .map((name) => chunkCache!.files.find((f) => new RegExp(`^${name}-[A-Za-z0-9_-]{8}\.js$`).test(f)))
+      .filter((file): file is string => Boolean(file))
+      .map((file) => `<link rel="modulepreload" crossorigin href="/assets/${file}">`)
+      .join("");
+  } catch {
+    return "";
+  }
+}
+
+/**
  * The catch-all for everything that is not a file: the app shell with the page's
  * own title, description, canonical, structured data and text filled in, and
  * status 404 when there is no such page.
@@ -212,7 +251,9 @@ export async function servePage(req: Request, res: Response, next: NextFunction)
 
     res.status(found.status).set({ "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-cache" });
     if (req.path === "/") res.set("Link", LINK_HEADER);
-    res.send(req.method === "HEAD" ? undefined : renderHtml(readTemplate(), found, snap));
+    const hint = found.status === 200 ? pageChunkHint(req.path) : "";
+    const html = renderHtml(readTemplate(), found, snap);
+    res.send(req.method === "HEAD" ? undefined : hint ? html.replace("</head>", `${hint}</head>`) : html);
   } catch (error) {
     // The database is unreachable and there is nothing cached: the plain app
     // shell still lets a browser load the site.

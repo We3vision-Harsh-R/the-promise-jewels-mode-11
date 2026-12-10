@@ -285,7 +285,7 @@ export default function HeroCircle() {
                           style={outerImages[i % outerImages.length].style}
                           alt=""
                           data-frame={i + 1}
-                          loading="lazy"
+                          decoding="async"
                           className="block w-full h-full object-cover"
                         />
                       </div>
@@ -315,7 +315,7 @@ export default function HeroCircle() {
                           style={innerImages[i % innerImages.length].style}
                           alt=""
                           data-frame={i + 1}
-                          loading="lazy"
+                          decoding="async"
                           className="block w-full h-full object-cover"
                         />
                       </div>
