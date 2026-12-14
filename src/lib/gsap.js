@@ -3,6 +3,10 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
 
 gsap.registerPlugin(ScrollTrigger);
 
+// A phone's address bar sliding in and out resizes the window mid-scroll.
+// Re-measuring for that makes scroll-linked sections jump.
+ScrollTrigger.config({ ignoreMobileResize: true });
+
 /**
  * Many components ask for a re-measure as they mount (every reveal, every
  * section, the layout, the page transition, the fonts). Each one used to

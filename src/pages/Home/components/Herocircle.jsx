@@ -4,6 +4,7 @@ import useGSAP from "@/hooks/useGSAP.js";
 import useSectionContent from "@/features/page-content/hooks/usePageContent.js";
 import { typeStyle } from "@/features/page-content/typeStyle.js";
 import useRingPhotos from "@/features/rings/useRings.js";
+import BrandStrip from "@/components/common/BrandStrip.jsx";
 
 
 /**
@@ -121,6 +122,10 @@ export default function HeroCircle() {
   const innerWrapperRef = useRef(null);
   const outerWrapperRef = useRef(null);
   const tickerRef = useRef(null);
+  const stageRef = useRef(null);
+  const titleRef = useRef(null);
+  const subtitleRef = useRef(null);
+  const headerRef = useRef(null);
 
 
   useGSAP(
@@ -149,7 +154,7 @@ export default function HeroCircle() {
       const mm = gsap.matchMedia();
 
 
-      mm.add("(min-width: 992px)", () => {
+      mm.add("(min-width: 1025px)", () => {
         gsap.set(outerWrapperRef.current, { scale: 1.4 });
         gsap.set(innerWrapperRef.current, { scale: 1.4 });
 
@@ -179,33 +184,87 @@ export default function HeroCircle() {
       });
 
 
-      mm.add("(max-width: 768px)", () => {
-        gsap.set(outerWrapperRef.current, { scale: 1.3 });
-        gsap.set(innerWrapperRef.current, { scale: 1 });
+      mm.add("(max-width: 1024px)", () => {
+        // Both rings are sized by the screen's width (see the variables below);
+        // they shrink only when a short screen cannot hold the outer one. A card
+        // sits 1.75 ring heights from the centre (see the insets below).
+        const fit = () => {
+          const ring = outerRef.current.firstElementChild.offsetHeight;
+          const room = outerWrapperRef.current.closest(".sticky").offsetHeight;
+          return Math.min(1, room / (ring * 3.5));
+        };
 
-
-        gsap.to(outerWrapperRef.current, {
-          scale: 5,
-          ease: "none",
-          scrollTrigger: {
-            trigger: sectionRef.current,
-            start: "top top",
-            end: "+=2500",
-            scrub: SCRUB,
-          },
+        [
+          [outerWrapperRef.current, 2.4],
+          [innerWrapperRef.current, 1.9],
+        ].forEach(([ring, zoom]) => {
+          gsap.fromTo(
+            ring,
+            { scale: fit },
+            {
+              scale: () => fit() * zoom,
+              ease: "none",
+              force3D: true,
+              scrollTrigger: {
+                trigger: sectionRef.current,
+                start: "top top",
+                end: "bottom top",
+                scrub: SCRUB,
+                invalidateOnRefresh: true,
+              },
+            }
+          );
         });
+      });
 
 
-        gsap.to(innerWrapperRef.current, {
-          scale: 3,
-          ease: "none",
-          scrollTrigger: {
-            trigger: sectionRef.current,
-            start: "top top",
-            end: "+=2500",
-            scrub: SCRUB,
-          },
-        });
+      // Phones: the name rides up with the page, shrinking, and stays behind in
+      // a frosted strip at the top once it gets there.
+      mm.add("(max-width: 1024px)", () => {
+        const title = titleRef.current;
+        const header = headerRef.current;
+
+        // How far the page scrolls before the name reaches the strip.
+        const distance = () => {
+          const box = title.getBoundingClientRect();
+          const stage = stageRef.current.getBoundingClientRect();
+          return Math.max(1, box.top + box.height / 2 - stage.top - header.offsetHeight / 2);
+        };
+
+        const dock = (docked) => {
+          header.classList.toggle("opacity-0", !docked);
+          title.style.visibility = docked ? "hidden" : "";
+        };
+
+        // `true`, not SCRUB: the name has to arrive exactly where the strip is.
+        gsap
+          .timeline({
+            scrollTrigger: {
+              trigger: sectionRef.current,
+              start: "top top",
+              end: () => `+=${distance()}`,
+              scrub: true,
+              invalidateOnRefresh: true,
+              onLeave: () => dock(true),
+              onEnterBack: () => dock(false),
+              onRefresh: (self) => dock(self.progress === 1),
+            },
+          })
+          .fromTo(
+            title,
+            { scale: 1 },
+            {
+              scale: () =>
+                parseFloat(getComputedStyle(header.firstElementChild).fontSize) /
+                parseFloat(getComputedStyle(title).fontSize),
+              ease: "none",
+              duration: 1,
+            },
+            0
+          )
+          .fromTo(subtitleRef.current, { autoAlpha: 1 }, { autoAlpha: 0, ease: "none", duration: 0.45 }, 0);
+
+        return () => dock(false);
       });
 
 
@@ -232,8 +291,9 @@ export default function HeroCircle() {
           not column-based, so Bootstrap's grid doesn't apply here. */}
       <section ref={sectionRef} className="container-fluid p-0 relative overflow-clip bg-white">
         <div
+          ref={stageRef}
           className="
-            h-[120vh] sticky top-0 overflow-hidden
+            h-[120vh] max-[1025px]:h-[min(170vw,calc(100svh-140px))] sticky top-0 overflow-hidden
             [--outer-ring-h:clamp(14rem,34vmin,28rem)]
             [--outer-card-w:clamp(3.8rem,9vmin,7rem)]
             [--outer-card-h:clamp(4.5rem,10vmin,8rem)]
@@ -248,26 +308,20 @@ export default function HeroCircle() {
             max-[1440px]:[--inner-ring-h:16rem]
             max-[1440px]:[--inner-card-w:5rem]
             max-[1440px]:[--inner-card-h:5.8rem]
-            max-[991px]:[--outer-ring-h:14rem]
-            max-[991px]:[--outer-card-w:4.1rem]
-            max-[991px]:[--outer-card-h:4.6rem]
-            max-[991px]:[--inner-ring-h:12rem]
-            max-[991px]:[--inner-card-w:3.5rem]
-            max-[991px]:[--inner-card-h:3.9rem]
-            max-[479px]:[--outer-ring-h:9rem]
-            max-[479px]:[--outer-card-w:2.3rem]
-            max-[479px]:[--outer-card-h:2.5rem]
-            max-[479px]:[--inner-ring-h:7.7rem]
-            max-[479px]:[--inner-card-w:2.5rem]
-            max-[479px]:[--inner-card-h:2.7rem]
+            max-[1025px]:[--outer-ring-h:min(49vw,30svh)]
+            max-[1025px]:[--outer-card-w:clamp(3.9rem,11vw,5.8rem)]
+            max-[1025px]:[--outer-card-h:clamp(4.3rem,12vw,6.4rem)]
+            max-[1025px]:[--inner-ring-h:min(35vw,21.4svh)]
+            max-[1025px]:[--inner-card-w:clamp(3.5rem,10vw,5.2rem)]
+            max-[1025px]:[--inner-card-h:clamp(3.9rem,11vw,5.8rem)]
           "
         >
-          <div className="grid grid-cols-6 grid-rows-6 gap-4 w-full h-screen">
+          <div className="grid grid-cols-6 grid-rows-6 gap-4 w-full h-screen max-[1025px]:h-[min(170vw,calc(100svh-140px))]">
             {/* Outer circle */}
             <div className="[grid-area:1/1/7/7] place-self-center">
               <div
                 ref={outerWrapperRef}
-                className="relative z-[2] scale-[1.4] max-[991px]:scale-100 max-[479px]:scale-[0.92]"
+                className="relative z-[2] scale-[1.4] max-[1025px]:scale-100"
               >
                 <div ref={outerRef} className="relative flex items-center justify-center">
                   {OUTER_ITEMS.map((item, i) => (
@@ -298,7 +352,7 @@ export default function HeroCircle() {
 
             {/* Inner circle */}
             <div className="[grid-area:1/1/7/7] place-self-center">
-              <div ref={innerWrapperRef} className="relative z-[2] scale-[1.4] max-[991px]:scale-100 max-[479px]:scale-[0.92]">
+              <div ref={innerWrapperRef} className="relative z-[2] scale-[1.4] max-[1025px]:scale-100">
                 <div ref={innerRef} className="relative flex items-center justify-center">
                   {INNER_ITEMS.map((item, i) => (
                     <div
@@ -331,25 +385,27 @@ export default function HeroCircle() {
               <div className="relative z-[6] flex flex-col items-center justify-center gap-4">
                 <div className="flex flex-col items-center justify-center text-center font-heading">
                   <h1
+                    ref={titleRef}
                     style={{ color: text.titleTopColor, ...typeStyle(text, 'titleTop') }}
                     className="
                       m-0 uppercase leading-none font-extralight
                       text-[72px] tracking-[8px]
                       max-[1440px]:text-[64px]
                       max-[991px]:text-[50px] max-[991px]:tracking-[5px]
-                      max-[479px]:text-[34px] max-[479px]:tracking-[3px]
+                      whitespace-nowrap max-[1025px]:!text-[min(5.3vw,38px)] max-[1025px]:!tracking-[1px] max-[1025px]:!font-normal
                     "
                   >
                     {text.titleTop}
                   </h1>
                   <span
+                    ref={subtitleRef}
                     style={{ color: text.titleBottomColor, ...typeStyle(text, 'titleBottom') }}
                     className="
                       mt-3 font-semibold
                       text-[25px] tracking-[14px]
                       max-[1440px]:text-[22px] max-[1440px]:tracking-[12px]
                       max-[991px]:text-[15px] max-[991px]:tracking-[8px]
-                      max-[479px]:text-[11px] max-[479px]:tracking-[5px]
+                      whitespace-nowrap max-[1025px]:!text-[min(3.9vw,26px)] max-[1025px]:!tracking-[4px] max-[1025px]:!font-bold
                     "
                   >
                     {text.titleBottom}
@@ -360,9 +416,19 @@ export default function HeroCircle() {
           </div>
 
 
-          <div className="pointer-events-none absolute inset-0 z-[2] h-[150%] bg-white/25" />
+          <div className="pointer-events-none absolute inset-0 z-[2] h-[150%] bg-white/25 max-[1025px]:hidden" />
+
+          {/* Phones: the rings melt into the page below instead of being cut
+              off along a straight line. */}
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-x-0 bottom-0 z-[3] hidden h-24 bg-gradient-to-t from-white via-white/70 to-transparent backdrop-blur-[5px] [mask-image:linear-gradient(to_bottom,transparent,black_55%)] max-[1025px]:block"
+          />
         </div>
       </section>
+
+
+      <BrandStrip ref={headerRef} />
 
 
       <div className="w-full overflow-clip whitespace-nowrap bg-white pb-2">

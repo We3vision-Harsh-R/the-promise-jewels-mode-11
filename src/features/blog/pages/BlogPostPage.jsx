@@ -134,7 +134,7 @@ export default function BlogPostPage() {
   // Every route change starts at the top of the article, not wherever the
   // previous page was scrolled to.
   useEffect(() => {
-    window.scrollTo({ top: 0, behavior: 'auto' })
+    window.scrollTo({ top: 0, behavior: 'instant' })
   }, [slug])
 
   useBlogSeo(post)

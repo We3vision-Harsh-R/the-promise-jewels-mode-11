@@ -153,7 +153,7 @@ export default function Footer() {
 
   return (
     /* The bottom padding keeps the last line clear of the floating menu. */
-    <footer ref={footerRef} className="w-full bg-white pt-[64px] px-[1.7rem] pb-0 max-[1024px]:pb-[calc(96px+env(safe-area-inset-bottom,0px))] max-[767px]:pb-[calc(144px+env(safe-area-inset-bottom,0px))] flexflex-col items-center text-center min-[768px]:max-[1024px]:pt-[48px] min-[768px]:max-[1024px]:px-[1.5rem] max-[430px]:pt-[40px] max-[430px]:px-[1.2rem]">
+    <footer ref={footerRef} className="w-full bg-white pt-[64px] px-[1.7rem] pb-[calc(90px+env(safe-area-inset-bottom,0px))] flexflex-col items-center text-center min-[768px]:max-[1024px]:pt-[48px] min-[768px]:max-[1024px]:px-[1.5rem] max-[430px]:pt-[40px] max-[430px]:px-[1.2rem]">
       {/* Logo */}
       <div data-reveal className="js-foot flex flex-col items-center gap-[4px]">
         <img
@@ -193,6 +193,7 @@ export default function Footer() {
           <Link
             key={link.label}
             to={link.to}
+            onClick={scrollToTop}
             className="whitespace-nowrap text-[1.3rem] text-[#1a1a1a] no-underline hover:text-[#0B5B5D] min-[768px]:max-[1024px]:text-[1rem] max-[430px]:text-[0.9rem] max-[430px]:flex-none"
           >
             {link.label}

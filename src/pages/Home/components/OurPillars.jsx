@@ -274,33 +274,39 @@ export default function OurPillars() {
         onToggle: (self) => setBeam(self.isActive),
       });
 
-      ScrollTrigger.create({
-        trigger: sectionRef.current,
-        start: "top top",
-        end: () => "+=" + window.innerHeight * COUNT,
-        pin: true,
-        pinSpacing: true,
-        anticipatePin: 1,
-        invalidateOnRefresh: true,
-        onUpdate: (self) => {
-          // Continuous position for the beam — this is what makes it glide
-          // rather than step. The rounded index below is only for which
-          // description is open.
-          headTarget.current = self.progress * (COUNT - 1);
+      // Laptop and up only. On a phone or tablet a pinned section reads as the
+      // page being stuck, so there it scrolls straight past and a tap opens a row.
+      const mm = gsap.matchMedia();
+      mm.add("(min-width: 1025px)", () => {
+        ScrollTrigger.create({
+          trigger: sectionRef.current,
+          start: "top top",
+          end: () => "+=" + window.innerHeight * COUNT,
+          pin: true,
+          pinSpacing: true,
+          anticipatePin: 1,
+          invalidateOnRefresh: true,
+          onUpdate: (self) => {
+            // Continuous position for the beam — this is what makes it glide
+            // rather than step. The rounded index below is only for which
+            // description is open.
+            headTarget.current = self.progress * (COUNT - 1);
 
-          const index = Math.min(
-            COUNT - 1,
-            Math.floor(self.progress * COUNT)
-          );
+            const index = Math.min(
+              COUNT - 1,
+              Math.floor(self.progress * COUNT)
+            );
 
-          if (index !== current) {
-            current = index;
-            setActive(index);
-          }
-        },
+            if (index !== current) {
+              current = index;
+              setActive(index);
+            }
+          },
+        });
       });
 
       return () => {
+        mm.revert();
         visibility.kill();
         setBeam(false);
       };
@@ -316,7 +322,7 @@ export default function OurPillars() {
     <section
       ref={sectionRef}
       style={CHROME}
-      className="flex min-h-screen w-full items-center bg-white py-[80px] px-[8%] min-[1025px]:h-[100svh] min-[1025px]:min-h-0 min-[1025px]:py-[clamp(20px,4.5vh,80px)] max-[1024px]:py-[60px] max-[430px]:py-[40px] max-[430px]:px-[6%]"
+      className="flex min-h-screen w-full items-center max-[1025px]:min-h-0 bg-white py-[80px] px-[8%] min-[1025px]:h-[100svh] min-[1025px]:min-h-0 min-[1025px]:py-[clamp(20px,4.5vh,80px)] max-[1024px]:py-[60px] max-[430px]:py-[40px] max-[430px]:px-[6%]"
     >
       <div className="mx-auto grid w-full max-w-[1320px] grid-cols-[1fr_minmax(0,500px)] items-center gap-[90px] max-[1280px]:gap-[60px] max-[1024px]:grid-cols-1 max-[1024px]:gap-0">
         {/* Left — ruler + heading + pillar rows */}

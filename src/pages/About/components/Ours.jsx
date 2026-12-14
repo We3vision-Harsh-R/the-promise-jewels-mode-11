@@ -154,36 +154,41 @@ export default function OurPillars() {
 
   useGSAP(
     () => {
-      const trigger = ScrollTrigger.create({
-        trigger: sectionRef.current,
-        start: "top top",
-        end: () =>
-          "+=" +
-          window.innerHeight *
-            (COUNT - 1) *
-            (window.innerWidth >= DIAL_BREAKPOINT ? 0.85 : 0.65),
-        pin: pinRef.current,
-        anticipatePin: 1,
-        invalidateOnRefresh: true,
-        onRefresh: () => {
-          measureDial();
-          layoutDial();
-        },
-        onUpdate: (self) => {
-          progress.current = self.progress;
-          // Written straight to the DOM on each frame — the dial tracks the
-          // scrollbar 1:1, which is what makes the rotation feel continuous
-          // rather than stepped.
-          layoutDial();
+      // Laptop and up only: on a phone or tablet a pinned section reads as the
+      // page being stuck, so there the pillars are picked by tapping.
+      const mm = gsap.matchMedia();
+      mm.add("(min-width: 1025px)", () => {
+        ScrollTrigger.create({
+          trigger: sectionRef.current,
+          start: "top top",
+          end: () =>
+            "+=" +
+            window.innerHeight *
+              (COUNT - 1) *
+              (window.innerWidth >= DIAL_BREAKPOINT ? 0.85 : 0.65),
+          pin: pinRef.current,
+          anticipatePin: 1,
+          invalidateOnRefresh: true,
+          onRefresh: () => {
+            measureDial();
+            layoutDial();
+          },
+          onUpdate: (self) => {
+            progress.current = self.progress;
+            // Written straight to the DOM on each frame — the dial tracks the
+            // scrollbar 1:1, which is what makes the rotation feel continuous
+            // rather than stepped.
+            layoutDial();
 
-          const index = Math.round(self.progress * (COUNT - 1));
-          setActive((current) => (current === index ? current : index));
-        },
+            const index = Math.round(self.progress * (COUNT - 1));
+            setActive((current) => (current === index ? current : index));
+          },
+        });
       });
 
       measureDial();
       layoutDial();
-      return () => trigger.kill();
+      return () => mm.revert();
     },
     sectionRef,
     []
@@ -229,12 +234,18 @@ export default function OurPillars() {
     const start = ScrollTrigger.getAll().find(
       (trigger) => trigger.trigger === sectionRef.current
     );
-    if (!start) return;
+    // No pin (phone, tablet): turn the dial to the pillar that was tapped.
+    if (!start) {
+      progress.current = index / (COUNT - 1);
+      layoutDial();
+      setActive(index);
+      return;
+    }
 
     const target =
       start.start + (start.end - start.start) * (index / (COUNT - 1));
     scrollToTarget(target);
-  }, []);
+  }, [layoutDial]);
 
   // The pillars as edited in Admin > Content — not the bundled list. This used
   // to read PILLARS, so the dial showed an edited title while the panel beside
@@ -245,7 +256,7 @@ export default function OurPillars() {
     <section id="story" ref={sectionRef} className="relative w-full bg-white">
       <div
         ref={pinRef}
-        className="relative flex min-h-screen w-full items-center overflow-hidden px-[6%] py-[60px] max-[767px]:px-[7%] max-[767px]:py-[48px]"
+        className="relative flex min-h-screen w-full items-center overflow-hidden max-[1025px]:min-h-0 px-[6%] py-[60px] max-[767px]:px-[7%] max-[767px]:py-[48px]"
       >
         <div className="mx-auto grid w-full max-w-[1180px] grid-cols-[300px_1fr] items-center gap-[70px] max-[1024px]:grid-cols-[240px_1fr] max-[1024px]:gap-[40px] max-[767px]:grid-cols-1 max-[767px]:gap-[30px]">
           {/* DIAL — measured, so the circle stays a true circle at any size */}

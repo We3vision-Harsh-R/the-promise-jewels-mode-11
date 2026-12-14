@@ -1,6 +1,7 @@
 import { useRef } from "react";
 import { typeStyle } from "@/features/page-content/typeStyle.js";
-import { gsap } from "@/lib/gsap.js";
+import { gsap, ScrollTrigger, SCRUB } from "@/lib/gsap.js";
+import BrandStrip from "@/components/common/BrandStrip.jsx";
 import useGSAP from "@/hooks/useGSAP.js";
 import { SocialLinks } from "@/components/common/SocialIcons.jsx";
 import { classNames } from "@/utils/helpers.js";
@@ -125,6 +126,8 @@ export default function PageHeroCircle({
   const gradient = (key, from, to) =>
     `linear-gradient(180deg, ${c[`${key}Color`] ?? from} 0%, ${c[`${key}ColorTo`] ?? to} 100%)`;
 
+  const sectionRef = useRef(null);
+  const stripRef = useRef(null);
   const outerRef = useRef(null);
   const tickerRef = useRef(null);
   const ringPhotos = useRingPhotos(ringPage);
@@ -155,8 +158,42 @@ export default function PageHeroCircle({
           repeat: -1,
         });
       }
+
+      // Phones and tablets: the ring opens outwards as the page leaves it, and
+      // the company name settles into the strip at the top.
+      const mm = gsap.matchMedia();
+      mm.add("(max-width: 1024px)", () => {
+        if (showOuterRing && outerRef.current) {
+          gsap.fromTo(
+            outerRef.current.parentElement,
+            { scale: 1 },
+            {
+              scale: 1.5,
+              ease: "none",
+              force3D: true,
+              scrollTrigger: {
+                trigger: sectionRef.current,
+                start: "top top",
+                end: "bottom top",
+                scrub: SCRUB,
+              },
+            }
+          );
+        }
+
+        const strip = stripRef.current;
+        ScrollTrigger.create({
+          trigger: sectionRef.current,
+          start: "top+=240 top",
+          end: "max",
+          onEnter: () => strip.classList.remove("opacity-0"),
+          onLeaveBack: () => strip.classList.add("opacity-0"),
+        });
+
+        return () => strip.classList.add("opacity-0");
+      });
     },
-    outerRef,
+    sectionRef,
     [showOuterRing, showTicker]
   );
 
@@ -176,7 +213,8 @@ export default function PageHeroCircle({
   );
 
   return (
-    <section className="relative overflow-clip bg-white">
+    <section ref={sectionRef} className="relative overflow-clip bg-white">
+      <BrandStrip ref={stripRef} />
       <div
         className={classNames(
           "relative overflow-hidden h-[var(--hero-height)]",
@@ -211,7 +249,7 @@ export default function PageHeroCircle({
           {showOuterRing && (
             // The ring runs off the bottom of the hero. A soft fade over the last stretch
             // lets each photo melt away there instead of being sliced by a hard edge.
-            <div className="pointer-events-none absolute inset-0 z-[2] min-[431px]:[mask-image:linear-gradient(to_bottom,#000_0,#000_calc(100%-120px),transparent_100%)] min-[431px]:[-webkit-mask-image:linear-gradient(to_bottom,#000_0,#000_calc(100%-120px),transparent_100%)]">
+            <div className="pointer-events-none absolute inset-0 z-[2] min-[431px]:[mask-image:linear-gradient(to_bottom,#000_0,#000_calc(100%-120px),transparent_100%)] min-[431px]:[-webkit-mask-image:linear-gradient(to_bottom,#000_0,#000_calc(100%-120px),transparent_100%)] max-[431px]:[mask-image:linear-gradient(to_bottom,#000_0,#000_calc(100%-70px),transparent_100%)]">
             <div className="absolute left-1/2 top-full z-[2] max-[430px]:top-1/2 max-[430px]:[transform:translateY(-50%)]">
               <div className="relative z-[2] scale-[1.4] min-[768px]:max-[1024px]:scale-100 max-[430px]:scale-100">
                 <div ref={outerRef} className="relative flex items-center justify-center">

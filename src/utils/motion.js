@@ -18,7 +18,8 @@ export const REVEAL = {
   // already readable instead of fading in out of a heavy haze.
   duration: 0.6,
   y: 18,
-  blur: 4,
+  // Blur is repainted every frame, which phones and tablets cannot keep smooth.
+  blur: typeof window !== "undefined" && window.matchMedia("(max-width: 1024px)").matches ? 0 : 4,
   stagger: 0.05,
   // Fire once the element's top passes this far down the viewport.
   start: "top 92%",

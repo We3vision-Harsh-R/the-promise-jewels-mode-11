@@ -1639,7 +1639,7 @@ const HEADER_SECTIONS: ContentSection[] = [
     key: "bar",
     label: "The navigation bar",
     description:
-      "The menu of every page on the site (at the top on laptops, at the bottom on phones and tablets), and the colours of the bar itself. Editing it here changes it everywhere at once.",
+      "The menu that floats at the bottom of every page on the site, and the colours of the bar itself. Editing it here changes it everywhere at once.",
     fields: [
       { key: "link1", label: "Link 1", type: "text", default: "Home", group: "Menu", max: SHORT },
       { key: "link2", label: "Link 2", type: "text", default: "About", group: "Menu", max: SHORT },

@@ -157,12 +157,20 @@ export default function GrowthSection({ page = "home" } = {}) {
     };
 
     window.addEventListener("scroll", handleScroll, { passive: true });
-    rafId = requestAnimationFrame(loop);
+
+    // The loop runs only while the ring is on screen: off screen it would take
+    // frame time from whatever the visitor is actually looking at.
+    const watcher = new IntersectionObserver(([entry]) => {
+      cancelAnimationFrame(rafId);
+      if (entry.isIntersecting) rafId = requestAnimationFrame(loop);
+    });
+    watcher.observe(sectionRef.current);
 
     return () => {
       window.removeEventListener("scroll", handleScroll);
       if (revertTimeout) clearTimeout(revertTimeout);
       cancelAnimationFrame(rafId);
+      watcher.disconnect();
     };
   }, []);
 
@@ -209,7 +217,7 @@ export default function GrowthSection({ page = "home" } = {}) {
                 {OUTER_ITEMS.map((item, i) => (
                   <div
                     key={i}
-                    className="absolute origin-center [perspective:1000px] rounded-full w-[var(--outer-item-w)] h-[var(--outer-ring-h)] will-change-transform [backface-visibility:hidden]"
+                    className="absolute origin-center [perspective:1000px] rounded-full w-[var(--outer-item-w)] h-[var(--outer-ring-h)] [backface-visibility:hidden]"
                     style={{
                       transform: `rotate(${item.deg}deg)`,
                       zIndex: item.z,

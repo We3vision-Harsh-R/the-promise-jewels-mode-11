@@ -1,4 +1,4 @@
-import { Suspense, useEffect } from "react";
+import { Suspense, useEffect, useLayoutEffect } from "react";
 import { Outlet, useLocation } from "react-router-dom";
 import Navbar from "@/components/common/Navbar.jsx";
 import SmoothScroll from "@/components/common/SmoothScroll.jsx";
@@ -53,8 +53,11 @@ export default function ClientLayout() {
   // footer points at the leaders section of /AboutPage — navigate with a
   // hash. React Router does not scroll for a hash on its own, and the target
   // does not exist until the new page has rendered.
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (!hash) {
+      // Neither the browser (reload, Back) nor ScrollTrigger may put the
+      // visitor back halfway down: every page opens on its hero.
+      ScrollTrigger.clearScrollMemory("manual");
       // A new page starts at its top at once. An eased scroll here would glide
       // up through the new page from wherever the last one was left.
       scrollToTarget(0, { immediate: true });

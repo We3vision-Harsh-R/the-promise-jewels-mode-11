@@ -1,5 +1,4 @@
-/* The menu on phones and tablets: a glass bar floating at the bottom of the
-   screen. Laptops and desktops use TopMenu.jsx instead. */
+/* The site menu: a glass bar floating at the bottom of every screen. */
 
 @property --dock-angle {
   syntax: "<angle>";
@@ -17,18 +16,26 @@
   left: 0;
   z-index: 99999;
   display: flex;
-  justify-content: center;
-  padding: 0 10px;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  padding: 0 12px;
   /* Only the bar itself takes clicks; the page beside it stays usable. */
   pointer-events: none;
 }
 
+.pj-dock__stack {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 10px;
+  max-width: 100%;
+}
+
 .pj-dock__glass {
   position: relative;
-  width: 100%;
-  max-width: 900px;
-  padding: 6px;
-  border-radius: 30px;
+  padding: 5px;
+  border-radius: 999px;
   background:
     linear-gradient(180deg, rgba(255, 255, 255, 0.13), rgba(255, 255, 255, 0) 50%),
     color-mix(in srgb, var(--dock-bg) 80%, transparent);
@@ -86,8 +93,7 @@
 .pj-dock .pj-dock__list {
   position: relative;
   z-index: 1;
-  display: grid;
-  grid-template-columns: repeat(8, minmax(0, 1fr));
+  display: flex;
   gap: 2px;
   margin: 0;
   padding: 0;
@@ -97,7 +103,9 @@
 /* The gold highlight that flows to the page you are on. */
 .pj-dock__lens {
   position: absolute;
-  border-radius: 23px;
+  top: 0;
+  bottom: 0;
+  border-radius: 999px;
   background: linear-gradient(135deg, #fff3d4, var(--dock-gold) 45%, var(--dock-accent));
   box-shadow:
     0 6px 18px -6px color-mix(in srgb, var(--dock-accent) 90%, transparent),
@@ -105,7 +113,6 @@
   transition:
     left 0.5s var(--dock-ease),
     right 0.5s var(--dock-ease),
-    top 0.5s var(--dock-ease),
     opacity 0.3s ease;
 }
 
@@ -114,7 +121,6 @@
   transition:
     right 0.34s var(--dock-ease),
     left 0.6s var(--dock-ease) 0.07s,
-    top 0.5s var(--dock-ease),
     opacity 0.3s ease;
 }
 
@@ -122,7 +128,6 @@
   transition:
     left 0.34s var(--dock-ease),
     right 0.6s var(--dock-ease) 0.07s,
-    top 0.5s var(--dock-ease),
     opacity 0.3s ease;
 }
 
@@ -134,18 +139,22 @@
 .pj-dock .pj-dock__link {
   position: relative;
   display: flex;
-  flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 4px;
-  height: 56px;
-  padding: 0 2px;
-  border-radius: 23px;
+  gap: 8px;
+  height: 44px;
+  padding: 0 20px;
+  border: 0;
+  background: transparent;
+  font-family: inherit;
+  cursor: pointer;
+  border-radius: 999px;
   color: var(--dock-fg);
-  font-size: 11px;
-  line-height: 1.15;
-  text-align: center;
+  font-size: 14px;
+  line-height: 1;
+  letter-spacing: 0.02em;
   text-decoration: none;
+  white-space: nowrap;
   -webkit-tap-highlight-color: transparent;
   transition:
     color 0.3s ease,
@@ -157,7 +166,7 @@
   transform: scale(0.93);
 }
 
-.pj-dock .pj-dock__link[aria-current] {
+.pj-dock .pj-dock__link[data-active] {
   color: var(--dock-bg);
   font-weight: 600;
 }
@@ -169,9 +178,75 @@
 
 .pj-dock__icon {
   flex: none;
-  width: 20px;
-  height: 20px;
+  width: 18px;
+  height: 18px;
   transition: transform 0.35s var(--dock-spring);
+}
+
+/* ---- The popup above "Menu" ----------------------------------------- */
+
+.pj-dock .pj-dock__more {
+  width: min(260px, 100%);
+  margin: 0;
+  padding: 6px;
+  list-style: none;
+  border: 1px solid color-mix(in srgb, var(--dock-accent) 45%, transparent);
+  border-radius: 22px;
+  background: color-mix(in srgb, var(--dock-bg) 92%, transparent);
+  -webkit-backdrop-filter: blur(24px) saturate(180%);
+  backdrop-filter: blur(24px) saturate(180%);
+  box-shadow: 0 22px 48px -16px rgba(0, 0, 0, 0.45);
+  max-height: calc(100svh - 120px);
+  overflow-y: auto;
+  pointer-events: auto;
+  transform-origin: 80% 100%;
+  animation: pj-dock-open 0.3s var(--dock-ease) both;
+}
+
+.pj-dock .pj-dock__row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 46px;
+  padding: 0 16px;
+  border-radius: 16px;
+  color: var(--dock-fg);
+  font-size: 14px;
+  text-decoration: none;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.pj-dock .pj-dock__row svg {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  color: var(--dock-gold);
+}
+
+.pj-dock .pj-dock__row:hover {
+  background: rgba(255, 255, 255, 0.11);
+}
+
+.pj-dock .pj-dock__row:focus-visible {
+  outline: 2px solid var(--dock-gold);
+  outline-offset: -2px;
+}
+
+.pj-dock .pj-dock__row[aria-current] {
+  background: var(--dock-gold);
+  color: var(--dock-bg);
+  font-weight: 600;
+}
+
+.pj-dock .pj-dock__row[aria-current] svg {
+  color: var(--dock-bg);
+}
+
+@keyframes pj-dock-open {
+  from {
+    opacity: 0;
+    transform: translateY(12px) scale(0.92);
+  }
 }
 
 /* ---- Sparks on press ------------------------------------------------ */
@@ -213,7 +288,7 @@
     animation: pj-dock-glint-again 3s linear infinite;
   }
 
-  .pj-dock .pj-dock__link:not([aria-current]):hover {
+  .pj-dock .pj-dock__link:not([data-active]):hover {
     background-color: rgba(255, 255, 255, 0.11);
     color: var(--dock-gold);
   }
@@ -223,30 +298,63 @@
   }
 }
 
-/* Phones: two rows of four, so every name stays readable. */
+/* Phones: four equal buttons, icon over label. */
 @media (max-width: 767px) {
   .pj-dock {
     bottom: calc(10px + env(safe-area-inset-bottom, 0px));
   }
 
-  .pj-dock__glass {
-    max-width: 440px;
+  .pj-dock__stack {
+    width: 100%;
+    max-width: 380px;
   }
 
-  .pj-dock .pj-dock__list {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
+  .pj-dock__glass {
+    width: 100%;
+  }
+
+  .pj-dock__item {
+    flex: 1 1 0;
+    min-width: 0;
   }
 
   .pj-dock .pj-dock__link {
-    height: 52px;
-    font-size: clamp(10px, 2.8vw, 11.5px);
+    width: 100%;
+    flex-direction: column;
+    gap: 4px;
+    height: 50px;
+    padding: 0 2px;
+    font-size: 11px;
+  }
+
+  .pj-dock__icon {
+    width: 19px;
+    height: 19px;
   }
 }
 
-/* Laptops and desktops have the top menu. */
-@media (min-width: 1025px) {
-  .pj-dock {
-    display: none;
+/* Phones and tablets: the bar shrinks away while the page is read downwards. */
+@media (max-width: 1024px) {
+  .pj-dock__stack {
+    transform-origin: 50% 100%;
+    transition:
+      transform 0.45s cubic-bezier(0.32, 0.72, 0, 1),
+      opacity 0.3s ease;
+  }
+
+  .pj-dock[data-hidden] .pj-dock__stack {
+    transform: translateY(calc(100% + 30px)) scale(0.8);
+    opacity: 0;
+  }
+
+  .pj-dock[data-hidden] .pj-dock__glass {
+    pointer-events: none;
+  }
+
+  /* Never out of reach for someone moving through it with a keyboard. */
+  .pj-dock[data-hidden] .pj-dock__stack:has(:focus-visible) {
+    transform: none;
+    opacity: 1;
   }
 }
 
@@ -305,7 +413,8 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .pj-dock__glass {
+  .pj-dock__glass,
+  .pj-dock__more {
     animation: pj-dock-fade 0.3s ease both;
   }
 

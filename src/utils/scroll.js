@@ -26,7 +26,9 @@ export function scrollToTarget(target, options = {}) {
     return;
   }
 
-  const behavior = immediate ? "auto" : "smooth";
+  // "auto" follows the CSS `scroll-behavior: smooth` Bootstrap sets, so a jump
+  // would glide and could be left halfway by a page still loading.
+  const behavior = immediate ? "instant" : "smooth";
 
   if (typeof target === "number") {
     window.scrollTo({ top: target + offset, behavior });
