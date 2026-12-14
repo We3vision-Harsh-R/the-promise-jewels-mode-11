@@ -151,7 +151,8 @@ export default function Footer() {
   };
 
   return (
-    <footer ref={footerRef} className="w-full bg-white pt-[64px] px-[1.7rem] pb-0 flex flex-col items-center text-center min-[768px]:max-[1024px]:pt-[48px] min-[768px]:max-[1024px]:px-[1.5rem] max-[430px]:pt-[40px] max-[430px]:px-[1.2rem]">
+    /* The bottom padding keeps the last line clear of the floating menu. */
+    <footer ref={footerRef} className="w-full bg-white pt-[64px] px-[1.7rem] pb-[calc(122px+env(safe-area-inset-bottom,0px))] flexflex-col items-center text-center min-[768px]:max-[1024px]:pt-[48px] min-[768px]:max-[1024px]:px-[1.5rem] max-[430px]:pt-[40px] max-[430px]:px-[1.2rem]">
       {/* Logo */}
       <div data-reveal className="js-foot flex flex-col items-center gap-[4px]">
         <img

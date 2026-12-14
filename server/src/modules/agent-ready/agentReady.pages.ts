@@ -444,6 +444,22 @@ export function resolvePage(rawPath: string, snap: SiteSnapshot): AgentPage | nu
     });
   }
 
+  // The Home page in the charcoal black theme. A real page, but a copy, so search
+  // engines are asked to list only the original.
+  if (clean === "/home-2") {
+    return {
+      ...page(snap, {
+        path: "/home-2",
+        title: withTitle("Home 2", snap),
+        description: `${name} home page in the charcoal black theme.`,
+        h1: name,
+        trail: [{ name: "Home 2", path: "/home-2" }],
+        blocks: [],
+      }),
+      noindex: true,
+    };
+  }
+
   if (clean === "/contact") {
     return page(snap, {
       path: "/contact",

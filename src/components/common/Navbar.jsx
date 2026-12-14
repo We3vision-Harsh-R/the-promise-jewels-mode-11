@@ -1,194 +1,178 @@
-import { gsap } from "@/lib/gsap.js";
-import useGSAP from "@/hooks/useGSAP.js";
-import { useState, useRef, useEffect } from "react";
-import { useLocation, useNavigate } from "react-router-dom";
-import { settleToSection } from "@/utils/scroll.js";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { Link, useLocation } from "react-router-dom";
+import { Crown, Gem, House, Info, Mail } from "lucide-react";
 import useSectionContent from "@/features/page-content/hooks/usePageContent.js";
+import { scrollToTop } from "@/utils/scroll.js";
+import "./Navbar.css";
 
-// Every href here is checked against AppRoutes.jsx. "Our Team" previously
-// used `id: "team"` alone, which scrolled to an element that existed on no
-// page in the app — so the item did nothing, on every route. It now points
-// at the real leaders section on /AboutPage.
+// Only the pages a visitor comes for. Our Team, Exhibitions and Blog are still
+// linked from the footer.
+//
+// `key` is the label's field in Admin > Editor > Header. The hrefs are NOT
+// editable: they are routes (checked against AppRoutes.jsx), and a typo in one
+// would produce a button that leads nowhere.
+// `also` lists other pages that light up the same button.
+// `jewel` is the raised button in the middle of the bar.
 const MENU = [
-  { title: "Home", href: "/" },
-  { title: "About", href: "/AboutPage" },
-  { title: "Our Team", href: "/our-team" },
-  { title: "Our Brand", href: "/our-brand" },
-  { title: "Collections", href: "/our-collection" },
-  { title: "Exhibition Highlights", href: "/Exhibition" },
-  { title: "Blog", href: "/blog" },
-  { title: "Contact Us", href: "/contact" },
+  { key: "link1", title: "Home", href: "/", icon: House, also: ["/home-2"] },
+  { key: "link2", title: "About", href: "/AboutPage", icon: Info, also: ["/our-team"] },
+  { key: "link5", title: "Collections", href: "/our-collection", icon: Gem, jewel: true },
+  { key: "link4", title: "Our Brand", href: "/our-brand", icon: Crown },
+  { key: "link8", title: "Contact Us", href: "/contact", icon: Mail },
 ];
 
-// Bundled labels and shades — the fallback, and the keys this bar reads. The
-// hrefs are NOT editable: they are routes, and a typo in one would produce a
-// menu item that leads nowhere. Only the wording and the colours are content.
+// Bundled labels and shades — the fallback, and the keys this bar reads.
 const BAR = {
   linkColor: "#F7F3EA",
   linkHoverColor: "#C9A15A",
   background: "#01383B",
-  ...Object.fromEntries(MENU.map((item, i) => [`link${i + 1}`, item.title])),
+  ...Object.fromEntries(MENU.map((item) => [item.key, item.title])),
 };
 
+const SPARKS = [0, 1, 2, 3, 4, 5, 6, 7];
+
+// The router ignores case and a trailing slash, so this does too.
+const normalise = (path) => path.toLowerCase().replace(/\/+$/, "") || "/";
+
+function activeIndex(pathname) {
+  const path = normalise(pathname);
+  return MENU.findIndex(({ href, also = [] }) =>
+    [href, ...also].map(normalise).some((base) => path === base || (base !== "/" && path.startsWith(`${base}/`)))
+  );
+}
+
+/** The site menu: a glass bar floating at the bottom of every page. */
 export default function Navbar() {
   // Menu wording and colours from Admin > Editor > Header.
   const bar = useSectionContent("header", "bar", BAR);
-  const menu = MENU.map((item, index) => ({
-    ...item,
-    title: bar[`link${index + 1}`] || item.title,
-  }));
+  const { pathname } = useLocation();
+  const current = activeIndex(pathname);
 
-  const navigate = useNavigate();
-  const location = useLocation();
-  const [open, setOpen] = useState(false);
-
-  const navbarRef = useRef(null);
-  const menuRef = useRef(null);
+  const dockRef = useRef(null);
+  const listRef = useRef(null);
   const itemRefs = useRef([]);
+  const [lens, setLens] = useState(null);
+  // Which button is throwing sparks; `id` restarts them on a second press.
+  const [burst, setBurst] = useState(null);
 
-  // Menu open/close animation — re-runs (and auto-reverts the previous
-  // run) any time `open` changes, via the deps array on useGSAP.
-  useGSAP(
-    () => {
-      if (!open || !menuRef.current) return;
+  // Where the highlight sits. Measured from the button itself, so it follows a
+  // renamed label, the web font arriving and a phone being rotated.
+  useLayoutEffect(() => {
+    const measure = () => {
+      const item = itemRefs.current[current];
+      if (!item) return setLens(null);
 
-      gsap.fromTo(
-        menuRef.current,
-        { opacity: 0, y: -30, scale: 0.9 },
-        { opacity: 1, y: 0, scale: 1, duration: 0.45, ease: "power3.out" }
-      );
+      const left = item.offsetLeft;
+      const right = listRef.current.offsetWidth - left - item.offsetWidth;
+      // The direction of travel decides which edge leads, which is what makes
+      // the highlight stretch like liquid on its way across.
+      setLens((previous) => ({
+        left,
+        right,
+        toward: !previous || previous.left === left ? previous?.toward : left > previous.left ? "right" : "left",
+      }));
+    };
 
-      gsap.fromTo(
-        itemRefs.current,
-        { opacity: 0, y: -15 },
-        {
-          opacity: 1,
-          y: 0,
-          duration: 0.45,
-          stagger: 0.08,
-          delay: 0.15,
-          ease: "power3.out",
-        }
-      );
-    },
-    menuRef,
-    [open]
-  );
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(listRef.current);
+    itemRefs.current.forEach((item) => item && observer.observe(item));
+    return () => observer.disconnect();
+  }, [current]);
 
-  // Closes the menu on an outside click/tap. This is unrelated to the
-  // GSAP animation above, so it stays as a plain effect rather than
-  // going through useGSAP.
+  // The gold ring around the jewel fills as the page is read. Written straight
+  // to the element, so scrolling never re-renders the menu.
   useEffect(() => {
-    const handleClickOutside = (event) => {
-      if (open && navbarRef.current && !navbarRef.current.contains(event.target)) {
-        setOpen(false);
-      }
+    const update = () => {
+      const max = document.documentElement.scrollHeight - window.innerHeight;
+      const progress = max > 0 ? Math.min(1, window.scrollY / max) : 0;
+      dockRef.current?.style.setProperty("--dock-progress", progress.toFixed(3));
     };
 
-    document.addEventListener("mousedown", handleClickOutside);
-    document.addEventListener("touchstart", handleClickOutside);
-
+    update();
+    window.addEventListener("scroll", update, { passive: true });
+    window.addEventListener("resize", update);
     return () => {
-      document.removeEventListener("mousedown", handleClickOutside);
-      document.removeEventListener("touchstart", handleClickOutside);
+      window.removeEventListener("scroll", update);
+      window.removeEventListener("resize", update);
     };
-  }, [open]);
+  }, [pathname]);
 
-  // Handles both cases: real pages (href) navigate via the router, and
-  // same-page sections (id) scroll into view. Either way, closes the menu.
-  const handleNavClick = (item) => {
-    if (!item.href) return;
+  // A soft light on the glass that follows the mouse.
+  const handlePointerMove = (event) => {
+    const box = event.currentTarget.getBoundingClientRect();
+    event.currentTarget.style.setProperty("--dock-light", `${event.clientX - box.left}px`);
+  };
 
-    // Already on the target page: scroll here, because navigating to a path
-    // we are already on would not re-fire the layout's hash effect. Uses the
-    // same settle helper so both routes behave identically.
-    if (item.hash && location.pathname === item.href) {
-      settleToSection(item.hash);
-      setOpen(false);
-      return;
-    }
+  const handleClick = (event, href, index) => {
+    setBurst((previous) => ({ index, id: (previous?.id ?? 0) + 1 }));
 
-    navigate(item.hash ? `${item.href}#${item.hash}` : item.href);
-    setOpen(false);
+    // Pressing the button for the page you are already on takes you to its top.
+    if (normalise(pathname) !== normalise(href)) return;
+    event.preventDefault();
+    scrollToTop();
   };
 
   return (
-    <header
-      ref={navbarRef}
-      className="fixed top-0 left-0 w-full flex justify-center items-start z-[99999] px-[16px] box-border [transform:translateZ(0)] will-change-transform [backface-visibility:hidden] max-[768px]:px-[12px]"
+    <div
+      ref={dockRef}
+      className="pj-dock"
+      style={{
+        "--dock-bg": bar.background,
+        "--dock-fg": bar.linkColor,
+        "--dock-accent": bar.linkHoverColor,
+      }}
     >
-      <div
-        className="relative w-[183px] h-[46px] flex justify-center items-center cursor-pointer shrink-0 overflow-hidden [transform:translateZ(0)] [backface-visibility:hidden] max-[992px]:w-[150px] max-[992px]:h-auto max-[992px]:[aspect-ratio:183/46] max-[768px]:w-[135px] max-[768px]:h-auto max-[768px]:[aspect-ratio:183/46] max-[480px]:w-[125px] max-[480px]:h-auto max-[480px]:[aspect-ratio:183/46]"
-        onClick={() => setOpen(!open)}
-      >
-        <svg
-          className="absolute inset-0 w-full h-full block overflow-visible [transform:translateZ(0)] [backface-visibility:hidden]"
-          viewBox="0 0 183 46"
-          width="183"
-          height="46"
-          preserveAspectRatio="xMidYMid meet"
-          xmlns="http://www.w3.org/2000/svg"
-        >
-          <defs>
-            <linearGradient
-              id="menuGradient"
-              x1="91.265"
-              y1="0"
-              x2="91.265"
-              y2="45.05"
-              gradientUnits="userSpaceOnUse"
+      <nav className="pj-dock__glass" aria-label="Main" onPointerMove={handlePointerMove}>
+        <ul ref={listRef} className="pj-dock__list">
+          {lens && (
+            <li
+              aria-hidden="true"
+              className="pj-dock__lens"
+              data-toward={lens.toward}
+              data-hidden={MENU[current]?.jewel || undefined}
+              style={{ left: lens.left, right: lens.right }}
+            />
+          )}
+          {MENU.map(({ key, title, href, icon: Icon, jewel }, index) => (
+            <li
+              key={key}
+              className={jewel ? "pj-dock__item pj-dock__item--jewel" : "pj-dock__item"}
+              style={{ "--dock-order": index }}
+              ref={(el) => {
+                itemRefs.current[index] = el;
+              }}
             >
-              <stop stopColor="#01383B" />
-              <stop offset="1" stopColor="#286F6F" />
-            </linearGradient>
-          </defs>
-
-          <path
-            d="M182.53 0V0.15C178.87 1.23 175.59 3.21 172.96 5.84C169.11 9.68 166.65 14.9 166.39 20.7C166.4 20.71 166.4 20.71 166.39 20.72C166.45 21.32 166.47 21.92 166.47 22.53C166.47 22.89 166.46 23.24 166.44 23.59C166.45 23.6 166.44 23.6 166.44 23.61C166.17 29.4 163.71 34.62 159.87 38.46C155.8 42.53 150.17 45.05 143.95 45.05H38.11C25.76 45.04 15.74 35.11 15.61 22.79C15.6 22.77 15.6 22.75 15.61 22.73C15.6 22.66 15.6 22.6 15.6 22.53C15.6 22.23 15.61 21.93 15.62 21.63V21.57C15.55 11.62 9.01 3.2 0 0.31V0H182.53Z"
-            fill="url(#menuGradient)"
-          />
-        </svg>
-
-        <div className="relative z-[2] flex flex-col gap-[5px] max-[768px]:gap-[4px]">
-          <span
-            className={`w-[22px] h-[2px] bg-white rounded-full transition duration-[350ms] max-[992px]:w-[20px] max-[768px]:w-[18px] max-[480px]:w-[16px] ${
-              open ? "translate-y-[7px] rotate-45" : ""
-            }`}
-          />
-          <span
-            className={`w-[22px] h-[2px] bg-white rounded-full transition duration-[350ms] max-[992px]:w-[20px] max-[768px]:w-[18px] max-[480px]:w-[16px] ${
-              open ? "opacity-0" : ""
-            }`}
-          />
-          <span
-            className={`w-[22px] h-[2px] bg-white rounded-full transition duration-[350ms] max-[992px]:w-[20px] max-[768px]:w-[18px] max-[480px]:w-[16px] ${
-              open ? "-translate-y-[7px] -rotate-45" : ""
-            }`}
-          />
-        </div>
-      </div>
-
-      {open && (
-        <div
-          ref={menuRef}
-          className="absolute top-[60px] left-1/2 -translate-x-1/2 w-[min(400px,calc(100vw-32px))] max-[992px]:top-[58px] max-[992px]:w-[min(360px,calc(100vw-32px))] max-[768px]:top-[52px] max-[768px]:w-[calc(100vw-24px)] max-[480px]:top-[48px] max-[480px]:w-[calc(100vw-20px)]"
-        >
-          <div className="relative w-full bg-[rgba(8,82,84,0.94)] [backdrop-filter:blur(20px)] rounded-[28px] overflow-hidden py-[28px] shadow-[0_25px_60px_rgba(0,0,0,0.22),inset_0_1px_1px_rgba(255,255,255,0.12)] before:content-[''] before:absolute before:-top-[26px] before:left-1/2 before:-translate-x-1/2 before:w-[88px] before:h-[46px] before:bg-[#0B5B5D] before:[border-radius:50px_50px_0_0]">
-            {menu.map((item, index) => (
-              <button
-                key={item.title}
-                ref={(el) => {
-                  if (el) itemRefs.current[index] = el;
-                }}
-                onClick={() => handleNavClick(item)}
-                className="w-full h-[58px] flex justify-center items-center bg-transparent border-0 text-white text-[20px] font-normal cursor-pointer transition duration-[350ms] hover:bg-white/[0.07] hover:text-[#FFE6A7]"
+              <Link
+                to={href}
+                className="pj-dock__link"
+                aria-current={index === current ? "page" : undefined}
+                onClick={(event) => handleClick(event, href, index)}
               >
-                {item.title}
-              </button>
-            ))}
-          </div>
-        </div>
-      )}
-    </header>
+                {jewel ? (
+                  <span className="pj-dock__jewel" aria-hidden="true">
+                    <span className="pj-dock__halo" />
+                    <span className="pj-dock__ring" />
+                    <span className="pj-dock__stone">
+                      <Icon className="pj-dock__icon" strokeWidth={1.6} />
+                    </span>
+                  </span>
+                ) : (
+                  <Icon className="pj-dock__icon" strokeWidth={1.7} aria-hidden="true" />
+                )}
+                <span className="pj-dock__label">{bar[key] || title}</span>
+                {burst?.index === index && (
+                  <span key={burst.id} className="pj-dock__burst" aria-hidden="true">
+                    {SPARKS.map((spark) => (
+                      <i key={spark} style={{ "--spark": spark }} />
+                    ))}
+                  </span>
+                )}
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </nav>
+    </div>
   );
 }
