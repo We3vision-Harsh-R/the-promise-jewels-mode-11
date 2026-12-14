@@ -124,6 +124,7 @@ export default function HeroCircle() {
   const tickerRef = useRef(null);
   const stageRef = useRef(null);
   const titleRef = useRef(null);
+  const nameRef = useRef(null);
   const subtitleRef = useRef(null);
   const headerRef = useRef(null);
 
@@ -154,67 +155,51 @@ export default function HeroCircle() {
       const mm = gsap.matchMedia();
 
 
-      mm.add("(min-width: 1025px)", () => {
-        gsap.set(outerWrapperRef.current, { scale: 1.4 });
-        gsap.set(innerWrapperRef.current, { scale: 1.4 });
+      // Both rings stand whole-and-centred on arrival and open outwards as the
+      // page scrolls. A card's outer edge sits 1.75 (outer) or 1.5 (inner) ring
+      // heights from the centre (see the insets below).
+      const fit = () => {
+        if (window.matchMedia("(max-width: 1024px)").matches) {
+          // Phones, tablets: the outer ring stays inside the hero, clear of its top.
+          const radius = outerRef.current.firstElementChild.offsetHeight * 1.75;
+          return Math.min(1, (stageRef.current.offsetHeight / 2 - 16) / radius);
+        }
+        // Laptops and up: the inner ring frames the name, clear of the menu bar;
+        // the outer one runs off the top and bottom.
+        const radius = innerRef.current.firstElementChild.offsetHeight * 1.5;
+        return Math.min(1.35, (window.innerHeight / 2 - 76) / radius);
+      };
 
-
-        gsap.to(outerWrapperRef.current, {
-          scale: 8,
-          ease: "none",
-          scrollTrigger: {
-            trigger: sectionRef.current,
-            start: "top top",
-            end: "+=3500",
-            scrub: SCRUB,
-          },
-        });
-
-
-        gsap.to(innerWrapperRef.current, {
-          scale: 3,
-          ease: "none",
-          scrollTrigger: {
-            trigger: sectionRef.current,
-            start: "top top",
-            end: "+=3500",
-            scrub: SCRUB,
-          },
-        });
+      [
+        [outerWrapperRef.current, 2.4],
+        [innerWrapperRef.current, 1.9],
+      ].forEach(([ring, zoom]) => {
+        gsap.fromTo(
+          ring,
+          { scale: fit },
+          {
+            scale: () => fit() * zoom,
+            ease: "none",
+            force3D: true,
+            scrollTrigger: {
+              trigger: sectionRef.current,
+              start: "top top",
+              end: "bottom top",
+              scrub: SCRUB,
+              invalidateOnRefresh: true,
+            },
+          }
+        );
       });
 
 
-      mm.add("(max-width: 1024px)", () => {
-        // Both rings are sized by the screen's width (see the variables below);
-        // they shrink only when a short screen cannot hold the outer one. A card
-        // sits 1.75 ring heights from the centre (see the insets below).
-        const fit = () => {
-          const ring = outerRef.current.firstElementChild.offsetHeight;
-          const room = outerWrapperRef.current.closest(".sticky").offsetHeight;
-          return Math.min(1, room / (ring * 3.5));
-        };
-
-        [
-          [outerWrapperRef.current, 2.4],
-          [innerWrapperRef.current, 1.9],
-        ].forEach(([ring, zoom]) => {
-          gsap.fromTo(
-            ring,
-            { scale: fit },
-            {
-              scale: () => fit() * zoom,
-              ease: "none",
-              force3D: true,
-              scrollTrigger: {
-                trigger: sectionRef.current,
-                start: "top top",
-                end: "bottom top",
-                scrub: SCRUB,
-                invalidateOnRefresh: true,
-              },
-            }
-          );
-        });
+      // Arrival: the rings bloom out from the middle, then the name rises in.
+      mm.add("(prefers-reduced-motion: no-preference)", () => {
+        gsap
+          .timeline({ defaults: { ease: "power3.out" } })
+          .from(innerRef.current, { scale: 0.82, autoAlpha: 0, duration: 1.2 }, 0)
+          .from(outerRef.current, { scale: 0.86, autoAlpha: 0, duration: 1.4 }, 0.1)
+          .from(nameRef.current, { y: 16, autoAlpha: 0, duration: 0.9 }, 0.35);
       });
 
 
@@ -295,25 +280,25 @@ export default function HeroCircle() {
           className="
             h-[120vh] max-[1025px]:h-[min(170vw,calc(100svh-140px))] sticky top-0 overflow-hidden
             [--outer-ring-h:clamp(14rem,34vmin,28rem)]
-            [--outer-card-w:clamp(3.8rem,9vmin,7rem)]
-            [--outer-card-h:clamp(4.5rem,10vmin,8rem)]
+            [--outer-card-w:clamp(4.5rem,11vmin,8.5rem)]
+            [--outer-card-h:clamp(5.2rem,12.5vmin,9.8rem)]
             [--outer-item-w:var(--outer-card-w)]
             [--inner-ring-h:calc(var(--outer-ring-h)*0.667)]
             [--inner-card-w:calc(var(--outer-card-w)*0.878)]
             [--inner-card-h:calc(var(--outer-card-h)*0.85)]
             [--inner-item-w:var(--inner-card-w)]
             max-[1440px]:[--outer-ring-h:24rem]
-            max-[1440px]:[--outer-card-w:5.8rem]
-            max-[1440px]:[--outer-card-h:6.8rem]
+            max-[1440px]:[--outer-card-w:7.2rem]
+            max-[1440px]:[--outer-card-h:8.4rem]
             max-[1440px]:[--inner-ring-h:16rem]
-            max-[1440px]:[--inner-card-w:5rem]
-            max-[1440px]:[--inner-card-h:5.8rem]
+            max-[1440px]:[--inner-card-w:6rem]
+            max-[1440px]:[--inner-card-h:7rem]
             max-[1025px]:[--outer-ring-h:min(49vw,30svh)]
-            max-[1025px]:[--outer-card-w:clamp(3.9rem,11vw,5.8rem)]
-            max-[1025px]:[--outer-card-h:clamp(4.3rem,12vw,6.4rem)]
+            max-[1025px]:[--outer-card-w:clamp(3.9rem,13vw,7rem)]
+            max-[1025px]:[--outer-card-h:clamp(4.3rem,14.2vw,7.7rem)]
             max-[1025px]:[--inner-ring-h:min(35vw,21.4svh)]
-            max-[1025px]:[--inner-card-w:clamp(3.5rem,10vw,5.2rem)]
-            max-[1025px]:[--inner-card-h:clamp(3.9rem,11vw,5.8rem)]
+            max-[1025px]:[--inner-card-w:clamp(3.5rem,11.8vw,6.3rem)]
+            max-[1025px]:[--inner-card-h:clamp(3.9rem,13vw,7rem)]
           "
         >
           <div className="grid grid-cols-6 grid-rows-6 gap-4 w-full h-screen max-[1025px]:h-[min(170vw,calc(100svh-140px))]">
@@ -321,7 +306,7 @@ export default function HeroCircle() {
             <div className="[grid-area:1/1/7/7] place-self-center">
               <div
                 ref={outerWrapperRef}
-                className="relative z-[2] scale-[1.4] max-[1025px]:scale-100"
+                className="relative z-[2]"
               >
                 <div ref={outerRef} className="relative flex items-center justify-center">
                   {OUTER_ITEMS.map((item, i) => (
@@ -352,7 +337,7 @@ export default function HeroCircle() {
 
             {/* Inner circle */}
             <div className="[grid-area:1/1/7/7] place-self-center">
-              <div ref={innerWrapperRef} className="relative z-[2] scale-[1.4] max-[1025px]:scale-100">
+              <div ref={innerWrapperRef} className="relative z-[2]">
                 <div ref={innerRef} className="relative flex items-center justify-center">
                   {INNER_ITEMS.map((item, i) => (
                     <div
@@ -383,29 +368,27 @@ export default function HeroCircle() {
             {/* Center logo */}
             <div className="[grid-area:1/1/7/7] relative z-[5] flex items-center justify-center">
               <div className="relative z-[6] flex flex-col items-center justify-center gap-4">
-                <div className="flex flex-col items-center justify-center text-center font-heading">
+                <div ref={nameRef} className="flex flex-col items-center justify-center text-center font-heading">
                   <h1
                     ref={titleRef}
                     style={{ color: text.titleTopColor, ...typeStyle(text, 'titleTop') }}
                     className="
-                      m-0 uppercase leading-none font-extralight
-                      text-[72px] tracking-[8px]
-                      max-[1440px]:text-[64px]
-                      max-[991px]:text-[50px] max-[991px]:tracking-[5px]
-                      whitespace-nowrap max-[1025px]:!text-[min(5.3vw,38px)] max-[1025px]:!tracking-[1px] max-[1025px]:!font-normal
+                      m-0 uppercase leading-none whitespace-nowrap font-extralight
+                      !text-[clamp(28px,min(4.4vh,2.7vw),54px)] !tracking-[0.08em]
+                      max-[1025px]:!text-[min(5.3vw,38px)] max-[1025px]:!tracking-[1px] max-[1025px]:!font-normal
                     "
                   >
                     {text.titleTop}
                   </h1>
+                  {/* A short gold rule, the menu bar's accent, between the two lines. */}
                   <span
                     ref={subtitleRef}
                     style={{ color: text.titleBottomColor, ...typeStyle(text, 'titleBottom') }}
                     className="
-                      mt-3 font-semibold
-                      text-[25px] tracking-[14px]
-                      max-[1440px]:text-[22px] max-[1440px]:tracking-[12px]
-                      max-[991px]:text-[15px] max-[991px]:tracking-[8px]
-                      whitespace-nowrap max-[1025px]:!text-[min(3.9vw,26px)] max-[1025px]:!tracking-[4px] max-[1025px]:!font-bold
+                      flex flex-col items-center gap-3 mt-3 pl-[0.42em] font-semibold whitespace-nowrap
+                      !text-[clamp(14px,min(2.2vh,1.3vw),22px)] !tracking-[0.42em]
+                      max-[1025px]:!text-[min(3.7vw,24px)] max-[1025px]:!tracking-[0.3em] max-[1025px]:pl-[0.3em]
+                      before:block before:h-px before:w-12 before:-ml-[0.42em] before:bg-[#C9A15A] max-[1025px]:before:-ml-[0.3em]
                     "
                   >
                     {text.titleBottom}
@@ -416,13 +399,11 @@ export default function HeroCircle() {
           </div>
 
 
-          <div className="pointer-events-none absolute inset-0 z-[2] h-[150%] bg-white/25 max-[1025px]:hidden" />
-
-          {/* Phones: the rings melt into the page below instead of being cut
+          {/* The rings melt into the page below instead of being cut
               off along a straight line. */}
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute inset-x-0 bottom-0 z-[3] hidden h-24 bg-gradient-to-t from-white via-white/70 to-transparent backdrop-blur-[5px] [mask-image:linear-gradient(to_bottom,transparent,black_55%)] max-[1025px]:block"
+            className="pointer-events-none absolute inset-x-0 bottom-0 z-[3] h-24 bg-gradient-to-t from-white via-white/70 to-transparent backdrop-blur-[5px] [mask-image:linear-gradient(to_bottom,transparent,black_55%)]"
           />
         </div>
       </section>
