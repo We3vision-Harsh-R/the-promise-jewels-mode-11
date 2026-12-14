@@ -1639,17 +1639,18 @@ const HEADER_SECTIONS: ContentSection[] = [
     key: "bar",
     label: "The navigation bar",
     description:
-      "The floating menu at the bottom of every page on the site, and its colours. Editing it here changes it everywhere at once.",
-    // The keys are not in order because they are what saved wording is stored
-    // under; the fields are listed in the order the buttons appear.
+      "The menu of every page on the site (at the top on laptops, at the bottom on phones and tablets), and the colours of the bar itself. Editing it here changes it everywhere at once.",
     fields: [
-      { key: "link1", label: "Button 1 (Home page)", type: "text", default: "Home", group: "Menu", max: SHORT },
-      { key: "link2", label: "Button 2 (About page)", type: "text", default: "About", group: "Menu", max: SHORT },
-      { key: "link5", label: "Button 3 (Collections page)", type: "text", default: "Collections", group: "Menu", max: SHORT },
-      { key: "link4", label: "Button 4 (Brands page)", type: "text", default: "Our Brand", group: "Menu", max: SHORT },
-      { key: "link8", label: "Button 5 (Contact page)", type: "text", default: "Contact Us", group: "Menu", max: SHORT },
+      { key: "link1", label: "Link 1", type: "text", default: "Home", group: "Menu", max: SHORT },
+      { key: "link2", label: "Link 2", type: "text", default: "About", group: "Menu", max: SHORT },
+      { key: "link3", label: "Link 3", type: "text", default: "Our Team", group: "Menu", max: SHORT },
+      { key: "link4", label: "Link 4", type: "text", default: "Our Brand", group: "Menu", max: SHORT },
+      { key: "link5", label: "Link 5", type: "text", default: "Collections", group: "Menu", max: SHORT },
+      { key: "link6", label: "Link 6", type: "text", default: "Exhibition Highlights", group: "Menu", max: SHORT },
+      { key: "link7", label: "Link 7", type: "text", default: "Blog", group: "Menu", max: SHORT },
+      { key: "link8", label: "Link 8", type: "text", default: "Contact Us", group: "Menu", max: SHORT },
       colour("linkColor", "Menu text", "#F7F3EA"),
-      colour("linkHoverColor", "Menu highlight (gold)", "#C9A15A"),
+      colour("linkHoverColor", "Menu text — hovered", "#C9A15A"),
       colour("background", "Bar background", "#01383B"),
     ],
   },

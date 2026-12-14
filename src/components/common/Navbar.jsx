@@ -1,23 +1,24 @@
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useLayoutEffect, useRef, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
-import { Crown, Gem, House, Info, Mail } from "lucide-react";
+import { CalendarDays, Crown, Gem, House, Info, Mail, Newspaper, Users } from "lucide-react";
 import useSectionContent from "@/features/page-content/hooks/usePageContent.js";
 import { scrollToTop } from "@/utils/scroll.js";
+import TopMenu from "./TopMenu.jsx";
 import "./Navbar.css";
 
-// Only the pages a visitor comes for. Our Team, Exhibitions and Blog are still
-// linked from the footer.
+// The same pages, in the same order, as the desktop menu (TopMenu.jsx).
 //
 // `key` is the label's field in Admin > Editor > Header. The hrefs are NOT
-// editable: they are routes (checked against AppRoutes.jsx), and a typo in one
-// would produce a button that leads nowhere.
+// editable: they are routes (checked against AppRoutes.jsx).
 // `also` lists other pages that light up the same button.
-// `jewel` is the raised button in the middle of the bar.
 const MENU = [
   { key: "link1", title: "Home", href: "/", icon: House, also: ["/home-2"] },
-  { key: "link2", title: "About", href: "/AboutPage", icon: Info, also: ["/our-team"] },
-  { key: "link5", title: "Collections", href: "/our-collection", icon: Gem, jewel: true },
+  { key: "link2", title: "About", href: "/AboutPage", icon: Info },
+  { key: "link3", title: "Our Team", href: "/our-team", icon: Users },
   { key: "link4", title: "Our Brand", href: "/our-brand", icon: Crown },
+  { key: "link5", title: "Collections", href: "/our-collection", icon: Gem },
+  { key: "link6", title: "Exhibition Highlights", href: "/Exhibition", icon: CalendarDays },
+  { key: "link7", title: "Blog", href: "/blog", icon: Newspaper },
   { key: "link8", title: "Contact Us", href: "/contact", icon: Mail },
 ];
 
@@ -41,14 +42,22 @@ function activeIndex(pathname) {
   );
 }
 
-/** The site menu: a glass bar floating at the bottom of every page. */
+/** The site menu: the top menu on laptops, a floating glass bar on phones and tablets. */
 export default function Navbar() {
+  return (
+    <>
+      <TopMenu />
+      <BottomBar />
+    </>
+  );
+}
+
+function BottomBar() {
   // Menu wording and colours from Admin > Editor > Header.
   const bar = useSectionContent("header", "bar", BAR);
   const { pathname } = useLocation();
   const current = activeIndex(pathname);
 
-  const dockRef = useRef(null);
   const listRef = useRef(null);
   const itemRefs = useRef([]);
   const [lens, setLens] = useState(null);
@@ -69,6 +78,8 @@ export default function Navbar() {
       setLens((previous) => ({
         left,
         right,
+        top: item.offsetTop,
+        height: item.offsetHeight,
         toward: !previous || previous.left === left ? previous?.toward : left > previous.left ? "right" : "left",
       }));
     };
@@ -79,24 +90,6 @@ export default function Navbar() {
     itemRefs.current.forEach((item) => item && observer.observe(item));
     return () => observer.disconnect();
   }, [current]);
-
-  // The gold ring around the jewel fills as the page is read. Written straight
-  // to the element, so scrolling never re-renders the menu.
-  useEffect(() => {
-    const update = () => {
-      const max = document.documentElement.scrollHeight - window.innerHeight;
-      const progress = max > 0 ? Math.min(1, window.scrollY / max) : 0;
-      dockRef.current?.style.setProperty("--dock-progress", progress.toFixed(3));
-    };
-
-    update();
-    window.addEventListener("scroll", update, { passive: true });
-    window.addEventListener("resize", update);
-    return () => {
-      window.removeEventListener("scroll", update);
-      window.removeEventListener("resize", update);
-    };
-  }, [pathname]);
 
   // A soft light on the glass that follows the mouse.
   const handlePointerMove = (event) => {
@@ -115,7 +108,6 @@ export default function Navbar() {
 
   return (
     <div
-      ref={dockRef}
       className="pj-dock"
       style={{
         "--dock-bg": bar.background,
@@ -130,14 +122,13 @@ export default function Navbar() {
               aria-hidden="true"
               className="pj-dock__lens"
               data-toward={lens.toward}
-              data-hidden={MENU[current]?.jewel || undefined}
-              style={{ left: lens.left, right: lens.right }}
+              style={{ left: lens.left, right: lens.right, top: lens.top, height: lens.height }}
             />
           )}
-          {MENU.map(({ key, title, href, icon: Icon, jewel }, index) => (
+          {MENU.map(({ key, title, href, icon: Icon }, index) => (
             <li
               key={key}
-              className={jewel ? "pj-dock__item pj-dock__item--jewel" : "pj-dock__item"}
+              className="pj-dock__item"
               style={{ "--dock-order": index }}
               ref={(el) => {
                 itemRefs.current[index] = el;
@@ -149,17 +140,7 @@ export default function Navbar() {
                 aria-current={index === current ? "page" : undefined}
                 onClick={(event) => handleClick(event, href, index)}
               >
-                {jewel ? (
-                  <span className="pj-dock__jewel" aria-hidden="true">
-                    <span className="pj-dock__halo" />
-                    <span className="pj-dock__ring" />
-                    <span className="pj-dock__stone">
-                      <Icon className="pj-dock__icon" strokeWidth={1.6} />
-                    </span>
-                  </span>
-                ) : (
-                  <Icon className="pj-dock__icon" strokeWidth={1.7} aria-hidden="true" />
-                )}
+                <Icon className="pj-dock__icon" strokeWidth={1.7} aria-hidden="true" />
                 <span className="pj-dock__label">{bar[key] || title}</span>
                 {burst?.index === index && (
                   <span key={burst.id} className="pj-dock__burst" aria-hidden="true">
