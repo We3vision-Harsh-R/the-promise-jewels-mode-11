@@ -1,4 +1,5 @@
 import { useRef } from "react";
+import { Link } from "react-router-dom";
 import { gsap, SCRUB } from "@/lib/gsap.js";
 import useGSAP from "@/hooks/useGSAP.js";
 import useSectionContent from "@/features/page-content/hooks/usePageContent.js";
@@ -126,6 +127,7 @@ export default function HeroCircle() {
   const titleRef = useRef(null);
   const nameRef = useRef(null);
   const subtitleRef = useRef(null);
+  const ctaRef = useRef(null);
   const headerRef = useRef(null);
 
 
@@ -247,7 +249,8 @@ export default function HeroCircle() {
             },
             0
           )
-          .fromTo(subtitleRef.current, { autoAlpha: 1 }, { autoAlpha: 0, ease: "none", duration: 0.45 }, 0);
+          .fromTo(subtitleRef.current, { autoAlpha: 1 }, { autoAlpha: 0, ease: "none", duration: 0.45 }, 0)
+          .fromTo(ctaRef.current, { autoAlpha: 1 }, { autoAlpha: 0, ease: "none", duration: 0.3 }, 0);
 
         return () => dock(false);
       });
@@ -296,7 +299,7 @@ export default function HeroCircle() {
             max-[1025px]:[--outer-ring-h:min(49vw,30svh)]
             max-[1025px]:[--outer-card-w:clamp(3.9rem,13vw,7rem)]
             max-[1025px]:[--outer-card-h:clamp(4.3rem,14.2vw,7.7rem)]
-            max-[1025px]:[--inner-ring-h:min(35vw,21.4svh)]
+            max-[1025px]:[--inner-ring-h:min(39vw,23.8svh)]
             max-[1025px]:[--inner-card-w:clamp(3.5rem,11.8vw,6.3rem)]
             max-[1025px]:[--inner-card-h:clamp(3.9rem,13vw,7rem)]
           "
@@ -318,7 +321,7 @@ export default function HeroCircle() {
                         zIndex: item.z,
                       }}
                     >
-                      <div className="absolute w-[var(--outer-card-w)] h-[var(--outer-card-h)] [inset:-125%_auto_auto] overflow-hidden rounded-[10px]">
+                      <div className="absolute w-[var(--outer-card-w)] h-[var(--outer-card-h)] [inset:-125%_auto_auto] overflow-hidden rounded-[10px] max-[1025px]:ring-1 max-[1025px]:ring-[#C9A15A]/55 max-[1025px]:shadow-[0_10px_20px_-8px_rgba(14,66,56,0.4)]">
                         <img
                           src={outerImages[i % outerImages.length].src}
                           style={outerImages[i % outerImages.length].style}
@@ -348,7 +351,7 @@ export default function HeroCircle() {
                         zIndex: item.z,
                       }}
                     >
-                      <div className="absolute w-[var(--inner-card-w)] h-[var(--inner-card-h)] [inset:-100%_auto_auto] overflow-hidden rounded-[8px]">
+                      <div className="absolute w-[var(--inner-card-w)] h-[var(--inner-card-h)] [inset:-100%_auto_auto] overflow-hidden rounded-[8px] max-[1025px]:ring-1 max-[1025px]:ring-[#C9A15A]/55 max-[1025px]:shadow-[0_8px_16px_-7px_rgba(14,66,56,0.4)]">
                         <img
                           src={innerImages[i % innerImages.length].src}
                           style={innerImages[i % innerImages.length].style}
@@ -368,6 +371,11 @@ export default function HeroCircle() {
             {/* Center logo */}
             <div className="[grid-area:1/1/7/7] relative z-[5] flex items-center justify-center">
               <div className="relative z-[6] flex flex-col items-center justify-center gap-4">
+                {/* Phones, tablets: a soft champagne light that sets the name apart. */}
+                <span
+                  aria-hidden="true"
+                  className="hidden max-[1025px]:block pointer-events-none absolute -z-10 left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-[72vw] h-[72vw] max-w-[36rem] max-h-[36rem] rounded-full bg-[radial-gradient(closest-side,rgba(201,161,90,0.18),rgba(201,161,90,0.06)_60%,transparent)]"
+                />
                 <div ref={nameRef} className="flex flex-col items-center justify-center text-center font-heading">
                   <h1
                     ref={titleRef}
@@ -375,7 +383,7 @@ export default function HeroCircle() {
                     className="
                       m-0 uppercase leading-none whitespace-nowrap font-extralight
                       !text-[clamp(28px,min(4.4vh,2.7vw),54px)] !tracking-[0.08em]
-                      max-[1025px]:!text-[min(5.3vw,38px)] max-[1025px]:!tracking-[1px] max-[1025px]:!font-normal
+                      max-[1025px]:!text-[min(5vw,38px)] min-[600px]:max-[1025px]:!text-[min(4.1vw,34px)] max-[1025px]:!tracking-[1px] max-[1025px]:!font-normal
                     "
                   >
                     {text.titleTop}
@@ -387,12 +395,20 @@ export default function HeroCircle() {
                     className="
                       flex flex-col items-center gap-3 mt-3 pl-[0.42em] font-semibold whitespace-nowrap
                       !text-[clamp(14px,min(2.2vh,1.3vw),22px)] !tracking-[0.42em]
-                      max-[1025px]:!text-[min(3.7vw,24px)] max-[1025px]:!tracking-[0.3em] max-[1025px]:pl-[0.3em]
+                      max-[1025px]:!text-[min(3.7vw,24px)] max-[1025px]:!tracking-[0.3em] max-[1025px]:pl-[0.3em] max-[1025px]:mt-2 max-[1025px]:gap-2
                       before:block before:h-px before:w-12 before:-ml-[0.42em] before:bg-[#C9A15A] max-[1025px]:before:-ml-[0.3em]
                     "
                   >
                     {text.titleBottom}
                   </span>
+                  <Link
+                    ref={ctaRef}
+                    to="/our-collection"
+                    className="hidden max-[1025px]:inline-flex items-center gap-2 mt-4 min-h-11 px-5 rounded-full bg-[#0E4238] !text-[#F6E7C6] text-[13px] font-medium tracking-[0.06em] !no-underline whitespace-nowrap ring-1 ring-[#C9A15A]/70 shadow-[0_10px_22px_-10px_rgba(14,66,56,0.65)] transition-transform duration-150 ease-out active:scale-[0.96]"
+                  >
+                    View Collections
+                    <span aria-hidden="true">&rarr;</span>
+                  </Link>
                 </div>
               </div>
             </div>
@@ -403,7 +419,7 @@ export default function HeroCircle() {
               off along a straight line. */}
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute inset-x-0 bottom-0 z-[3] h-24 bg-gradient-to-t from-white via-white/70 to-transparent backdrop-blur-[5px] [mask-image:linear-gradient(to_bottom,transparent,black_55%)]"
+            className="pointer-events-none absolute inset-x-0 -bottom-px z-[3] h-24 bg-gradient-to-t from-white via-white/70 to-transparent backdrop-blur-[5px] [mask-image:linear-gradient(to_bottom,transparent,black_55%)]"
           />
         </div>
       </section>
