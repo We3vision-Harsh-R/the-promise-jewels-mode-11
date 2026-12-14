@@ -1,5 +1,4 @@
 import { useRef } from "react";
-import { Link } from "react-router-dom";
 import { gsap, SCRUB } from "@/lib/gsap.js";
 import useGSAP from "@/hooks/useGSAP.js";
 import useSectionContent from "@/features/page-content/hooks/usePageContent.js";
@@ -127,7 +126,6 @@ export default function HeroCircle() {
   const titleRef = useRef(null);
   const nameRef = useRef(null);
   const subtitleRef = useRef(null);
-  const ctaRef = useRef(null);
   const headerRef = useRef(null);
 
 
@@ -249,8 +247,7 @@ export default function HeroCircle() {
             },
             0
           )
-          .fromTo(subtitleRef.current, { autoAlpha: 1 }, { autoAlpha: 0, ease: "none", duration: 0.45 }, 0)
-          .fromTo(ctaRef.current, { autoAlpha: 1 }, { autoAlpha: 0, ease: "none", duration: 0.3 }, 0);
+          .fromTo(subtitleRef.current, { autoAlpha: 1 }, { autoAlpha: 0, ease: "none", duration: 0.45 }, 0);
 
         return () => dock(false);
       });
@@ -401,14 +398,6 @@ export default function HeroCircle() {
                   >
                     {text.titleBottom}
                   </span>
-                  <Link
-                    ref={ctaRef}
-                    to="/our-collection"
-                    className="hidden max-[1025px]:inline-flex items-center gap-2 mt-4 min-h-11 px-5 rounded-full bg-[#0E4238] !text-[#F6E7C6] text-[13px] font-medium tracking-[0.06em] !no-underline whitespace-nowrap ring-1 ring-[#C9A15A]/70 shadow-[0_10px_22px_-10px_rgba(14,66,56,0.65)] transition-transform duration-150 ease-out active:scale-[0.96]"
-                  >
-                    View Collections
-                    <span aria-hidden="true">&rarr;</span>
-                  </Link>
                 </div>
               </div>
             </div>
@@ -419,7 +408,7 @@ export default function HeroCircle() {
               off along a straight line. */}
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute inset-x-0 -bottom-px z-[3] h-24 bg-gradient-to-t from-white via-white/70 to-transparent backdrop-blur-[5px] [mask-image:linear-gradient(to_bottom,transparent,black_55%)]"
+            className="pointer-events-none absolute inset-x-0 -bottom-px z-[3] h-24 bg-gradient-to-t from-white via-white/70 to-transparent backdrop-blur-[5px] [mask-image:linear-gradient(to_bottom,transparent,black_55%)] max-[1025px]:h-[5.5rem] max-[1025px]:via-white/40 max-[1025px]:backdrop-blur-[4px] max-[1025px]:[mask-image:linear-gradient(to_bottom,transparent,black_65%)]"
           />
         </div>
       </section>
