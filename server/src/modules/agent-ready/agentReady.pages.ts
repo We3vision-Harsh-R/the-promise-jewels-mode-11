@@ -31,6 +31,7 @@ const LIST_CAP = 30;
 
 export const STATIC_PAGES = [
   { path: "/", name: "Home" },
+  { path: "/home-2", name: "Home 2" },
   { path: "/AboutPage", name: "About" },
   { path: "/our-team", name: "Our team" },
   { path: "/our-brand", name: "Our brands" },
@@ -444,20 +445,16 @@ export function resolvePage(rawPath: string, snap: SiteSnapshot): AgentPage | nu
     });
   }
 
-  // The Home page in the charcoal black theme. A real page, but a copy, so search
-  // engines are asked to list only the original.
+  // The Home page in the charcoal black theme.
   if (clean === "/home-2") {
-    return {
-      ...page(snap, {
-        path: "/home-2",
-        title: withTitle("Home 2", snap),
-        description: `${name} home page in the charcoal black theme.`,
-        h1: name,
-        trail: [{ name: "Home 2", path: "/home-2" }],
-        blocks: [],
-      }),
-      noindex: true,
-    };
+    return page(snap, {
+      path: "/home-2",
+      title: withTitle("Home 2", snap),
+      description: `${name} home page in the charcoal black theme.`,
+      h1: name,
+      trail: [{ name: "Home 2", path: "/home-2" }],
+      blocks: [],
+    });
   }
 
   if (clean === "/contact") {
