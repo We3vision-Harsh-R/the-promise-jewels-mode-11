@@ -155,15 +155,12 @@ export default function HeroCircle() {
       const mm = gsap.matchMedia();
 
 
-      // Both rings stand whole-and-centred on arrival and open outwards as the
-      // page scrolls. A card's outer edge sits 1.75 (outer) or 1.5 (inner) ring
+      // The rings stand centred on arrival and open outwards as the page
+      // scrolls. A card's outer edge sits 1.75 (outer) or 1.5 (inner) ring
       // heights from the centre (see the insets below).
       const fit = () => {
-        if (window.matchMedia("(max-width: 1024px)").matches) {
-          // Phones, tablets: the outer ring stays inside the hero, clear of its top.
-          const radius = outerRef.current.firstElementChild.offsetHeight * 1.75;
-          return Math.min(1, (stageRef.current.offsetHeight / 2 - 16) / radius);
-        }
+        // Phones, tablets: one ring, already sized for the screen in CSS.
+        if (window.matchMedia("(max-width: 1024px)").matches) return 1;
         // Laptops and up: the inner ring frames the name, clear of the menu bar;
         // the outer one runs off the top and bottom.
         const radius = innerRef.current.firstElementChild.offsetHeight * 1.5;
@@ -278,7 +275,7 @@ export default function HeroCircle() {
         <div
           ref={stageRef}
           className="
-            h-[120vh] max-[1025px]:h-[min(170vw,calc(100svh-140px))] sticky top-0 overflow-hidden
+            h-[120vh] max-[1025px]:h-[min(128vw,calc(100svh-140px))] sticky top-0 overflow-hidden
             [--outer-ring-h:clamp(14rem,34vmin,28rem)]
             [--outer-card-w:clamp(4.5rem,11vmin,8.5rem)]
             [--outer-card-h:clamp(5.2rem,12.5vmin,9.8rem)]
@@ -293,17 +290,14 @@ export default function HeroCircle() {
             max-[1440px]:[--inner-ring-h:16rem]
             max-[1440px]:[--inner-card-w:6rem]
             max-[1440px]:[--inner-card-h:7rem]
-            max-[1025px]:[--outer-ring-h:min(49vw,30svh)]
-            max-[1025px]:[--outer-card-w:clamp(3.9rem,13vw,7rem)]
-            max-[1025px]:[--outer-card-h:clamp(4.3rem,14.2vw,7.7rem)]
-            max-[1025px]:[--inner-ring-h:min(39vw,23.8svh)]
-            max-[1025px]:[--inner-card-w:clamp(3.5rem,11.8vw,6.3rem)]
-            max-[1025px]:[--inner-card-h:clamp(3.9rem,13vw,7rem)]
+            max-[1025px]:[--inner-ring-h:min(35.5vw,23svh)]
+            max-[1025px]:[--inner-card-w:min(17vw,11svh)]
+            max-[1025px]:[--inner-card-h:min(18.6vw,12svh)]
           "
         >
-          <div className="grid grid-cols-6 grid-rows-6 gap-4 w-full h-screen max-[1025px]:h-[min(170vw,calc(100svh-140px))]">
-            {/* Outer circle */}
-            <div className="[grid-area:1/1/7/7] place-self-center">
+          <div className="grid grid-cols-6 grid-rows-6 gap-4 w-full h-screen max-[1025px]:h-[min(128vw,calc(100svh-140px))]">
+            {/* Outer circle, laptops and up. */}
+            <div className="[grid-area:1/1/7/7] place-self-center max-[1025px]:hidden">
               <div
                 ref={outerWrapperRef}
                 className="relative z-[2]"
@@ -325,6 +319,7 @@ export default function HeroCircle() {
                           alt=""
                           data-frame={i + 1}
                           decoding="async"
+                          loading="lazy"
                           className="block w-full h-full object-cover"
                         />
                       </div>
