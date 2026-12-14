@@ -205,14 +205,14 @@ export default function FeaturedCollections() {
     <section
       ref={sectionRef}
       style={{ ...CHROME, "--c-eyebrow": text.eyebrowColor }}
-      className="w-full bg-white px-[8%] pt-0 pb-[110px] max-[991px]:px-[40px] max-[991px]:pt-[70px] max-[991px]:pb-[80px] max-[479px]:px-[20px] max-[479px]:pt-[60px] max-[479px]:pb-[60px]"
+      className="w-full bg-white px-[8%] pt-0 pb-[110px] max-[991px]:px-[40px] max-[991px]:pt-[70px] max-[991px]:pb-[80px] max-[479px]:px-[16px] max-[479px]:pt-[12px] max-[479px]:pb-[40px]"
     >
       {/* The two words carry their own shades. Each is clipped to its own
           gradient rather than sharing one across the line: on a single line of
           text a vertical gradient per word looks identical to a vertical
           gradient over both, so this reproduces the original exactly while
           letting the light word and the bold word be coloured apart. */}
-      <h2 data-reveal className="js-collections-head mt-0 mb-[54px] text-center text-[4rem] font-light font-ticker max-[991px]:mb-[34px] max-[991px]:text-[3rem] max-[479px]:mb-[24px] max-[479px]:text-[1.9rem]">
+      <h2 data-reveal className="js-collections-head mt-0 mb-[54px] text-center text-[4rem] font-light font-ticker max-[991px]:mb-[34px] max-[991px]:text-[3rem] max-[479px]:mb-[18px] max-[479px]:text-[1.7rem]">
         <span
           className="bg-clip-text text-transparent [-webkit-text-fill-color:transparent]"
           style={{
@@ -247,9 +247,9 @@ export default function FeaturedCollections() {
             WebkitMaskImage: STAGE_FADE,
             maskImage: STAGE_FADE,
           }}
-          className="js-stage w-full overflow-x-clip pb-[44px] max-[479px]:pb-[30px]"
+          className="js-stage w-full overflow-x-clip pb-[44px] max-[479px]:pb-[22px]"
         >
-          <div className="relative h-[560px] w-full max-[991px]:h-[470px] max-[479px]:h-[350px]">
+          <div className="relative h-[560px] w-full max-[991px]:h-[470px] max-[479px]:h-[410px]">
             {collections.map((item, slideIndex) => {
               const isCurrent = slideIndex === index;
               return (
@@ -308,7 +308,7 @@ export default function FeaturedCollections() {
         </div>
 
         {/* Control bar — counter, progress, arrows */}
-        <div data-reveal className="js-controls flex items-center gap-[30px] max-[767px]:flex-col max-[767px]:gap-[20px]">
+        <div data-reveal className="js-controls flex items-center gap-[30px] max-[767px]:flex-col max-[767px]:gap-[20px] max-[639px]:!flex-row max-[639px]:!gap-[14px]">
           <span className="shrink-0 font-ticker text-[0.95rem] tabular-nums text-[var(--pj-body)]/70 max-[479px]:text-[0.8rem]">
             <strong className="font-semibold text-[var(--pj-heading)]">
               {String(index + 1).padStart(2, "0")}
@@ -317,7 +317,7 @@ export default function FeaturedCollections() {
             {String(collections.length).padStart(2, "0")}
           </span>
 
-          <div className="h-px flex-1 bg-[#DCEAE7] max-[767px]:w-full">
+          <div className="h-px flex-1 bg-[#DCEAE7] max-[767px]:w-full max-[639px]:!w-auto">
             <span
               ref={progressRef}
               className="block h-px w-full origin-left bg-[var(--pj-accent)]"
@@ -345,7 +345,7 @@ export default function FeaturedCollections() {
         </div>
 
         {/* Thumbnail rail */}
-        <div className="mt-[26px] flex flex-wrap items-center justify-center gap-[14px] max-[479px]:mt-[18px] max-[479px]:gap-[9px]">
+        <div className="mt-[26px] flex flex-wrap items-center justify-center gap-[14px] max-[479px]:mt-[18px] max-[479px]:gap-[9px] max-[639px]:hidden">
           {collections.map((item, thumbIndex) => (
             <button
               key={item.name}

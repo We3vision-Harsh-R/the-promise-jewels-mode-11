@@ -88,7 +88,7 @@ const CIRCLE_COMPONENT_VARS =
   "min-[768px]:max-[1024px]:[--outer-ring-h:11.5rem] " +
   "min-[768px]:max-[1024px]:[--outer-card-w:3rem] " +
   "min-[768px]:max-[1024px]:[--outer-card-h:3.5rem] " +
-  "max-[430px]:[--hero-height:620px] " +
+  "max-[430px]:[--hero-height:540px] " +
   "max-[430px]:[--outer-ring-h:6.5rem] " +
   "max-[430px]:[--outer-card-w:2rem] " +
   "max-[430px]:[--outer-card-h:2.3rem]";

@@ -192,10 +192,10 @@ export default function HomeBrands() {
         "--b-index": text.brandIndexColor,
         "--b-body": text.brandBodyColor,
       }}
-      className="w-full bg-white px-[8%] py-[84px] max-[1024px]:py-[64px] max-[479px]:px-[6%] max-[479px]:py-[48px]"
+      className="w-full bg-white px-[8%] py-[84px] max-[1024px]:py-[64px] max-[479px]:px-[16px] max-[479px]:py-[40px]"
     >
-      <div data-reveal className="mx-auto mb-[52px] max-w-[760px] text-center max-[1024px]:mb-[40px] max-[479px]:mb-[30px]">
-        <h2 className="m-0 text-[4rem] font-light leading-[1.1] font-ticker max-[1024px]:text-[3.2rem] max-[479px]:text-[2rem]">
+      <div data-reveal className="mx-auto mb-[52px] max-w-[760px] text-center max-[1024px]:mb-[40px] max-[479px]:mb-[20px]">
+        <h2 className="m-0 text-[4rem] font-light leading-[1.1] font-ticker max-[1024px]:text-[3.2rem] max-[479px]:text-[1.7rem]">
           <span
             className="bg-clip-text text-transparent [-webkit-text-fill-color:transparent]"
             style={{
@@ -225,11 +225,11 @@ export default function HomeBrands() {
 
       {/* Three across on a wide screen, two on a tablet, one on a phone; a short
           list stays centred instead of leaving an empty column. */}
-      <div className="mx-auto flex w-full max-w-[1320px] flex-wrap justify-center gap-[28px] max-[479px]:gap-[20px]">
+      <div className="min-[640px]:mx-auto flex w-full max-w-[1320px] min-[640px]:flex-wrap justify-center gap-[28px] max-[479px]:gap-[14px] max-[639px]:-mx-[16px] max-[639px]:!w-auto max-[639px]:!justify-start max-[639px]:overflow-x-auto max-[639px]:snap-x max-[639px]:snap-mandatory max-[639px]:scroll-px-[16px] max-[639px]:px-[16px] max-[639px]:pb-[26px] max-[639px]:[scrollbar-width:none]">
         {brands.map((brand, index) => (
           <div
             key={brand.id ?? brand.name}
-            className="flex w-[calc((100%-56px)/3)] max-w-[420px] max-[1099px]:w-[calc((100%-28px)/2)] max-[639px]:w-full"
+            className="flex w-[calc((100%-56px)/3)] max-w-[420px] max-[1099px]:w-[calc((100%-28px)/2)] max-[639px]:w-[76vw] max-[639px]:shrink-0 max-[639px]:snap-start"
           >
             <BrandCard brand={brand} index={index} exploreLabel={text.exploreLabel} />
           </div>
@@ -237,7 +237,7 @@ export default function HomeBrands() {
       </div>
 
       {text.allLabel ? (
-        <div data-reveal className="mt-[48px] text-center max-[479px]:mt-[34px]">
+        <div data-reveal className="mt-[48px] text-center max-[479px]:mt-[10px]">
           <Link
             to="/our-brand"
             className="inline-flex items-center gap-[10px] rounded-full border border-[var(--pj-accent)] px-[28px] py-[12px] font-ticker text-[0.92rem] font-medium text-[var(--pj-heading)] transition-colors duration-300 hover:bg-[var(--pj-accent)] hover:text-white"

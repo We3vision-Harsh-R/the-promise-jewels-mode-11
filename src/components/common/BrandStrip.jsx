@@ -16,11 +16,14 @@ export default function BrandStrip({ ref }) {
     <div
       ref={ref}
       aria-hidden="true"
-      className="pointer-events-none fixed inset-x-0 top-0 z-[9000] hidden h-[52px] items-center justify-center border-b border-black/5 bg-white/65 opacity-0 backdrop-blur-xl backdrop-saturate-150 max-[1025px]:flex"
+      className="pointer-events-none fixed inset-x-0 top-0 z-[9000] group hidden h-[52px] items-center justify-center opacity-0 max-[1025px]:flex"
     >
+      {/* The name takes over from the flying one at once; only the frosted bar
+          behind it eases in, so the hand-over does not pop. */}
+      <span className="absolute inset-0 border-b border-black/5 bg-white/65 backdrop-blur-xl backdrop-saturate-150 [transition:opacity_0.45s_ease] group-[.opacity-0]:[opacity:0]" />
       <span
         style={{ color: text.titleTopColor, ...typeStyle(text, "titleTop") }}
-        className="m-0 font-heading uppercase leading-none whitespace-nowrap !text-[min(5.04vw,28px)] !tracking-[1px] !font-normal"
+        className="relative m-0 font-heading uppercase leading-none whitespace-nowrap !text-[min(5.04vw,28px)] !tracking-[1px] !font-normal"
       >
         {text.titleTop}
       </span>

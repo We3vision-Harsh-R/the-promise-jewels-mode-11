@@ -290,9 +290,9 @@ export default function Exhibition() {
     <section
       ref={sectionRef}
       style={CHROME}
-      className="w-full py-[90px] px-[8%] bg-[#F6FAF9] text-center max-[430px]:py-[56px] max-[430px]:px-[5%]"
+      className="w-full py-[90px] px-[8%] bg-[#F6FAF9] text-center max-[430px]:py-[40px] max-[430px]:px-[16px]"
     >
-      <h2 className="text-[4rem] font-normal mt-0 mb-[14px] font-ticker min-[768px]:max-[1024px]:text-[3.2rem] max-[430px]:text-[1.9rem]">
+      <h2 className="text-[4rem] font-normal mt-0 mb-[14px] font-ticker min-[768px]:max-[1024px]:text-[3.2rem] max-[430px]:text-[1.7rem]">
         <span
           className="bg-clip-text text-transparent [-webkit-text-fill-color:transparent]"
           style={{
@@ -314,18 +314,18 @@ export default function Exhibition() {
       </h2>
       <p
         style={{ color: text.subtitleColor, ...typeStyle(text, "subtitle") }}
-        className="[font-family:cursive] text-[2rem] mt-0 mb-[56px] min-[768px]:max-[1024px]:text-[1.7rem] min-[768px]:max-[1024px]:mb-[40px] max-[430px]:text-[1.35rem] max-[430px]:mb-[30px]"
+        className="[font-family:cursive] text-[2rem] mt-0 mb-[56px] min-[768px]:max-[1024px]:text-[1.7rem] min-[768px]:max-[1024px]:mb-[40px] max-[430px]:text-[1.15rem] max-[430px]:mb-[18px]"
       >
         {text.subtitle}
       </p>
 
-      <div className="mx-auto w-full max-w-[1320px] grid grid-cols-3 gap-x-[26px] gap-y-[14px] max-[1024px]:grid-cols-2 max-[1024px]:gap-x-[20px] max-[1024px]:gap-y-[12px] max-[640px]:grid-cols-1 max-[640px]:gap-[12px]">
+      <div className="min-[641px]:mx-auto w-full max-w-[1320px] grid grid-cols-3 gap-x-[26px] gap-y-[14px] max-[1024px]:grid-cols-2 max-[1024px]:gap-x-[20px] max-[1024px]:gap-y-[12px] max-[640px]:!grid-cols-none max-[640px]:grid-flow-col max-[640px]:grid-rows-[auto_1fr] max-[640px]:auto-cols-[78vw] max-[640px]:gap-[12px] max-[640px]:-mx-[16px] max-[640px]:!w-auto max-[640px]:overflow-x-auto max-[640px]:snap-x max-[640px]:snap-mandatory max-[640px]:scroll-px-[16px] max-[640px]:px-[16px] max-[640px]:pb-[22px] max-[640px]:[scrollbar-width:none]">
         {/* Row 1 — logos */}
         {events.map((item, index) => (
           <article
             key={`${item.id}-logo`}
             data-reveal
-            className={`js-logo-card ${CARD_MOTION} ${LOGO_ORDER[index]} relative flex flex-col items-center justify-center overflow-hidden rounded-[24px] border-[1px] border-[#E3EFEC] bg-white px-[30px] pt-[30px] pb-[26px] shadow-[0_10px_30px_rgba(1,56,59,0.06)] hover:border-[var(--pj-accent)]/45 hover:shadow-[0_26px_50px_rgba(1,56,59,0.13)] max-[430px]:rounded-[20px] max-[430px]:px-[20px] max-[430px]:pt-[22px] max-[430px]:pb-[18px]`}
+            className={`js-logo-card ${CARD_MOTION} ${LOGO_ORDER[index]} relative flex flex-col items-center justify-center overflow-hidden rounded-[24px] border-[1px] border-[#E3EFEC] bg-white px-[30px] pt-[30px] pb-[26px] shadow-[0_10px_30px_rgba(1,56,59,0.06)] hover:border-[var(--pj-accent)]/45 hover:shadow-[0_26px_50px_rgba(1,56,59,0.13)] max-[430px]:rounded-[20px] max-[430px]:px-[20px] max-[430px]:pt-[40px] max-[430px]:pb-[16px] max-[640px]:snap-start`}
           >
             <span
               className={`absolute top-[18px] right-[18px] z-[3] rounded-full border-[1px] px-[13px] py-[6px] text-[0.66rem] font-medium tracking-[0.14em] uppercase max-[430px]:top-[12px] max-[430px]:right-[12px] max-[430px]:px-[10px] max-[430px]:py-[5px] max-[430px]:text-[0.69rem] ${PILL_STYLES[item.status.key]}`}
@@ -333,7 +333,7 @@ export default function Exhibition() {
               {item.status.label}
             </span>
 
-            <div className="relative flex h-[210px] w-full items-center justify-center min-[768px]:max-[1024px]:h-[180px] max-[430px]:h-[140px]">
+            <div className="relative flex h-[210px] w-full items-center justify-center min-[768px]:max-[1024px]:h-[180px] max-[430px]:h-[96px]">
               <span className="js-glow pointer-events-none absolute h-[240px] w-[240px] rounded-full bg-[radial-gradient(circle,rgba(11,91,93,0.10)_0%,rgba(11,91,93,0)_70%)] opacity-55 max-[430px]:h-[160px] max-[430px]:w-[160px]" />
               <img
                 src={item.logo}
@@ -354,7 +354,7 @@ export default function Exhibition() {
           <article
             key={`${item.id}-details`}
             data-reveal
-            className={`js-detail-card ${CARD_MOTION} ${DETAIL_ORDER[index]} relative flex flex-col overflow-hidden rounded-[24px] border-[1px] border-[var(--pj-heading)] bg-gradient-to-br from-[var(--pj-heading)] via-[var(--pj-body)] to-[var(--pj-heading-alt)] p-[30px] text-left shadow-[0_18px_40px_rgba(1,56,59,0.22)] hover:shadow-[0_30px_60px_rgba(1,56,59,0.32)] max-[430px]:rounded-[20px] max-[430px]:p-[22px]`}
+            className={`js-detail-card ${CARD_MOTION} ${DETAIL_ORDER[index]} relative flex flex-col overflow-hidden rounded-[24px] border-[1px] border-[var(--pj-heading)] bg-gradient-to-br from-[var(--pj-heading)] via-[var(--pj-body)] to-[var(--pj-heading-alt)] p-[30px] text-left shadow-[0_18px_40px_rgba(1,56,59,0.22)] hover:shadow-[0_30px_60px_rgba(1,56,59,0.32)] max-[430px]:rounded-[20px] max-[430px]:p-[18px] max-[640px]:snap-start`}
           >
             {/* Soft gold sheen in the corner — depth without a heavy overlay */}
             <span className="pointer-events-none absolute -top-[70px] -right-[70px] h-[190px] w-[190px] rounded-full bg-[radial-gradient(circle,rgba(201,161,90,0.22)_0%,rgba(201,161,90,0)_70%)]" />

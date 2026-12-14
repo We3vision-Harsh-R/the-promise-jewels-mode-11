@@ -198,12 +198,12 @@ export default function BrandsSection() {
         "--w-cta-from": text.ctaBgColor,
         "--w-cta-to": text.ctaBgColorTo,
       }}
-      className="relative w-full overflow-hidden bg-gradient-to-b from-white via-[#FDFBF7] to-white pt-[100px] px-[8%] pb-[110px] max-[991px]:px-[40px] max-[991px]:pt-[70px] max-[991px]:pb-[80px] max-[479px]:px-[20px] max-[479px]:pt-[50px] max-[479px]:pb-[60px]"
+      className="relative w-full overflow-hidden bg-gradient-to-b from-white via-[#FDFBF7] to-white pt-[100px] px-[8%] pb-[110px] max-[991px]:px-[40px] max-[991px]:pt-[70px] max-[991px]:pb-[80px] max-[479px]:px-[16px] max-[479px]:pt-[28px] max-[479px]:pb-[36px]"
     >
       {/* Faint gold bloom behind the headline — depth without a visible panel */}
       <span className="pointer-events-none absolute left-1/2 top-[-120px] h-[520px] w-[900px] -translate-x-1/2 rounded-full bg-[radial-gradient(ellipse,rgba(201,161,90,0.10)_0%,rgba(201,161,90,0)_70%)]" />
 
-      <div className="relative mx-auto max-w-[1100px]">
+      <div className="relative mx-auto max-w-[1100px] max-[639px]:rounded-[24px] max-[639px]:border max-[639px]:border-[#C9A15A]/30 max-[639px]:bg-white max-[639px]:px-[18px] max-[639px]:py-[26px] max-[639px]:shadow-[0_18px_44px_-28px_rgba(1,56,59,0.45)]">
         {/* Eyebrow — gold rules flanking a letterspaced label */}
         <div className="mb-[38px] flex items-center justify-center gap-[18px] max-[479px]:mb-[26px] max-[479px]:gap-[10px]">
           <span className="js-eyebrow-rule h-px w-[70px] origin-right bg-gradient-to-r from-transparent to-[var(--w-eyebrow)] max-[479px]:w-[34px]" />
@@ -216,7 +216,7 @@ export default function BrandsSection() {
           <span className="js-eyebrow-rule h-px w-[70px] origin-left bg-gradient-to-l from-transparent to-[var(--w-eyebrow)] max-[479px]:w-[34px]" />
         </div>
 
-        <h2 className="mx-auto max-w-[1000px] text-center font-ticker text-[46px] font-light leading-[1.55] text-[var(--w-headline)] max-[991px]:text-[30px] max-[991px]:leading-[1.5] max-[479px]:text-[20px] max-[479px]:leading-[1.55]">
+        <h2 className="mx-auto max-w-[1000px] text-center font-ticker text-[46px] font-light leading-[1.55] text-[var(--w-headline)] max-[991px]:text-[30px] max-[991px]:leading-[1.5] max-[479px]:text-[19px] max-[479px]:leading-[1.5]">
           {headlineWords.map(({ id, word, accent, type }) => (
             // Mask wrapper. The padding/negative-margin pair keeps descenders
             // (g, y, p) from being clipped by the same overflow that hides the
@@ -240,16 +240,16 @@ export default function BrandsSection() {
         </h2>
 
         {/* Gold rule with a centre lozenge */}
-        <div className="js-divider mx-auto mt-[54px] flex w-[260px] items-center gap-[12px] max-[479px]:mt-[34px] max-[479px]:w-[170px]">
+        <div className="js-divider mx-auto mt-[54px] flex w-[260px] items-center gap-[12px] max-[479px]:mt-[20px] max-[479px]:w-[150px]">
           <span className="h-px flex-1 bg-gradient-to-r from-transparent to-[var(--pj-accent)]/70" />
           <span className="h-[7px] w-[7px] rotate-45 bg-[var(--pj-accent)]" />
           <span className="h-px flex-1 bg-gradient-to-l from-transparent to-[var(--pj-accent)]/70" />
         </div>
 
-        <div className="mx-auto mt-[54px] max-w-[760px] text-center max-[479px]:mt-[36px]">
+        <div className="mx-auto mt-[54px] max-w-[760px] text-center max-[479px]:mt-[18px]">
           <p
             style={typeStyle(text, "bodyStart")}
-            className="js-body font-ticker text-[19px] leading-[1.85] text-[var(--w-body)]/85 max-[479px]:text-[14px] max-[479px]:leading-[1.7]"
+            className="js-body font-ticker text-[19px] leading-[1.85] text-[var(--w-body)]/85 max-[479px]:text-[13.5px] max-[479px]:leading-[1.7]"
           >
             {text.bodyStart}{" "}
             <strong
@@ -262,7 +262,7 @@ export default function BrandsSection() {
 
           {/* gap is wider than it looks — rotated squares need room for the
               diagonal, which is ~1.41x the side length. */}
-          <div className="mt-[42px] flex flex-wrap items-center justify-center gap-[26px] max-[479px]:mt-[30px] max-[479px]:gap-[20px]">
+          <div className="mt-[42px] flex flex-wrap items-center justify-center gap-[26px] max-[479px]:mt-[22px] max-[479px]:gap-[22px]">
             {SOCIAL_LINKS.map(({ Icon, key, label }) => (
               <a
                 key={label}
@@ -284,7 +284,7 @@ export default function BrandsSection() {
             <Link
               to="/AboutPage"
               style={typeStyle(text, "ctaLabel")}
-              className="js-action ml-[14px] rounded-full border-[1px] border-[var(--pj-accent)]/50 bg-gradient-to-b from-[var(--w-cta-from)] to-[var(--w-cta-to)] px-[34px] py-[14px] font-ticker text-[15px] font-semibold text-[var(--w-cta-text)] no-underline shadow-[0_12px_26px_rgba(1,56,59,0.22)] [transition:box-shadow_0.45s_ease,translate_0.45s_cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-[3px] hover:shadow-[0_18px_34px_rgba(1,56,59,0.3)] max-[479px]:ml-0 max-[479px]:px-[24px] max-[479px]:py-[11px] max-[479px]:text-[13px]"
+              className="js-action ml-[14px] rounded-full border-[1px] border-[var(--pj-accent)]/50 bg-gradient-to-b from-[var(--w-cta-from)] to-[var(--w-cta-to)] px-[34px] py-[14px] font-ticker text-[15px] font-semibold text-[var(--w-cta-text)] no-underline shadow-[0_12px_26px_rgba(1,56,59,0.22)] [transition:box-shadow_0.45s_ease,translate_0.45s_cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-[3px] hover:shadow-[0_18px_34px_rgba(1,56,59,0.3)] max-[479px]:ml-0 max-[479px]:px-[24px] max-[479px]:py-[13px] max-[479px]:text-[14px] max-[639px]:order-first max-[639px]:basis-full max-[639px]:text-center"
             >
               {text.ctaLabel}
             </Link>

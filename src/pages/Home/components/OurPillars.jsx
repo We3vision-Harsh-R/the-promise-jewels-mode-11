@@ -137,6 +137,10 @@ export default function OurPillars() {
   // glide: the target can jump, the rendered value never does.
   const headTarget = useRef(0);
   const headCurrent = useRef(0);
+  // The open row, shared by the scroll triggers and a tap, so neither one
+  // thinks a row is open when the other has since moved on.
+  const activeRef = useRef(0);
+  const listRef = useRef(null);
   // Per-tick rendered width/opacity, so each line can ease at its own rate.
   const tickState = useRef([]);
 
@@ -237,6 +241,14 @@ export default function OurPillars() {
 
   }, [active]);
 
+  // Opens a row and sends the beam to it.
+  const open = useCallback((index) => {
+    headTarget.current = index;
+    if (index === activeRef.current) return;
+    activeRef.current = index;
+    setActive(index);
+  }, []);
+
   useEffect(() => {
     layout();
   }, [layout]);
@@ -252,8 +264,6 @@ export default function OurPillars() {
   // unguarded setState there would re-render (and restart the tweens) 60x/s.
   useGSAP(
     () => {
-      let current = -1;
-
       // The beam renders every frame, independently of scroll events, so it
       // keeps easing toward its target after the wheel stops — but only while
       // the section is actually on screen. Left running it measured layout 60
@@ -274,8 +284,9 @@ export default function OurPillars() {
         onToggle: (self) => setBeam(self.isActive),
       });
 
-      // Laptop and up only. On a phone or tablet a pinned section reads as the
-      // page being stuck, so there it scrolls straight past and a tap opens a row.
+      // Pinned on laptop and up only. On a phone or tablet a pinned section
+      // reads as the page being stuck, so there the rows open one by one as the
+      // list scrolls through the screen (and a tap still opens any of them).
       const mm = gsap.matchMedia();
       mm.add("(min-width: 1025px)", () => {
         ScrollTrigger.create({
@@ -297,11 +308,24 @@ export default function OurPillars() {
               Math.floor(self.progress * COUNT)
             );
 
-            if (index !== current) {
-              current = index;
+            if (index !== activeRef.current) {
+              activeRef.current = index;
               setActive(index);
             }
           },
+        });
+      });
+
+      mm.add("(max-width: 1024px)", () => {
+        ScrollTrigger.create({
+          trigger: listRef.current,
+          // One row is open at any time, so the list keeps the same height and
+          // these two points stay where they were measured.
+          start: "top 60%",
+          end: "bottom 45%",
+          invalidateOnRefresh: true,
+          onUpdate: (self) =>
+            open(Math.min(COUNT - 1, Math.floor(self.progress * COUNT))),
         });
       });
 
@@ -312,7 +336,7 @@ export default function OurPillars() {
       };
     },
     sectionRef,
-    [renderBeam]
+    [renderBeam, open]
   );
 
   // Site-wide reveal (hooks/useReveal.js) — same entrance as every section.
@@ -322,7 +346,7 @@ export default function OurPillars() {
     <section
       ref={sectionRef}
       style={CHROME}
-      className="flex min-h-screen w-full items-center max-[1025px]:min-h-0 bg-white py-[80px] px-[8%] min-[1025px]:h-[100svh] min-[1025px]:min-h-0 min-[1025px]:py-[clamp(20px,4.5vh,80px)] max-[1024px]:py-[60px] max-[430px]:py-[40px] max-[430px]:px-[6%]"
+      className="flex min-h-screen w-full items-center max-[1025px]:min-h-0 min-[640px]:bg-white py-[80px] px-[8%] min-[1025px]:h-[100svh] min-[1025px]:min-h-0 min-[1025px]:py-[clamp(20px,4.5vh,80px)] max-[1024px]:py-[60px] max-[430px]:py-[36px] max-[430px]:px-[16px] max-[639px]:bg-[#FAF7F0]"
     >
       <div className="mx-auto grid w-full max-w-[1320px] grid-cols-[1fr_minmax(0,500px)] items-center gap-[90px] max-[1280px]:gap-[60px] max-[1024px]:grid-cols-1 max-[1024px]:gap-0">
         {/* Left — ruler + heading + pillar rows */}
@@ -330,7 +354,7 @@ export default function OurPillars() {
           <div
             ref={rulerRef}
             aria-hidden="true"
-            className="relative w-[52px] shrink-0 max-[430px]:w-[38px]"
+            className="relative w-[52px] shrink-0 max-[430px]:w-[38px] max-[639px]:hidden"
           >
             {Array.from({ length: TICK_COUNT }, (_, index) => (
               <span
@@ -358,7 +382,7 @@ export default function OurPillars() {
           </div>
 
           <div className="min-w-0 flex-1">
-            <h2 data-reveal className="js-pillar-head mt-0 mb-[46px] text-left text-[4rem] min-[1025px]:mb-[clamp(14px,3.6vh,46px)] min-[1025px]:text-[clamp(2.4rem,7.2vh,4rem)] font-light font-ticker leading-[1.08] max-[1024px]:text-[3.2rem] max-[1024px]:mb-[36px] max-[430px]:text-[1.9rem] max-[430px]:mb-[28px]">
+            <h2 data-reveal className="js-pillar-head mt-0 mb-[46px] text-left text-[4rem] min-[1025px]:mb-[clamp(14px,3.6vh,46px)] min-[1025px]:text-[clamp(2.4rem,7.2vh,4rem)] font-light font-ticker leading-[1.08] max-[1024px]:text-[3.2rem] max-[1024px]:mb-[36px] max-[430px]:text-[1.7rem] max-[430px]:mb-[20px] max-[639px]:!text-center">
               <span
                 className="bg-clip-text text-transparent [-webkit-text-fill-color:transparent]"
                 style={{
@@ -379,7 +403,7 @@ export default function OurPillars() {
               </strong>
             </h2>
 
-            <ul className="flex list-none flex-col gap-[14px] p-0 min-[1025px]:gap-[clamp(4px,1.2vh,14px)] max-[430px]:gap-[10px]">
+            <ul ref={listRef} className="flex list-none flex-col gap-[14px] p-0 min-[1025px]:gap-[clamp(4px,1.2vh,14px)] max-[430px]:gap-[10px]">
               {pillars.map((pillar, index) => {
                 const isActive = index === active;
 
@@ -394,12 +418,12 @@ export default function OurPillars() {
                   >
                     <button
                       type="button"
-                      onClick={() => setActive(index)}
+                      onClick={() => open(index)}
                       aria-expanded={isActive}
                       className={`w-full cursor-pointer rounded-[16px] border-[1px] px-[28px] py-[20px] min-[1025px]:py-[clamp(8px,1.9vh,20px)] text-left [transition:border-color_0.55s_ease,background-color_0.55s_ease,box-shadow_0.55s_ease] max-[430px]:rounded-[13px] max-[430px]:px-[18px] max-[430px]:py-[15px] ${
                         isActive
                           ? "border-[var(--pj-accent)] bg-[#FCFAF6] shadow-[0_16px_36px_rgba(1,56,59,0.09)]"
-                          : "border-transparent bg-transparent hover:border-[#DCEAE7] hover:bg-[#F6FAF9]"
+                          : "border-transparent bg-transparent hover:border-[#DCEAE7] hover:bg-[#F6FAF9] max-[639px]:border-[#EDE4D0] max-[639px]:bg-white"
                       }`}
                     >
                       <span className="flex items-baseline gap-[16px] max-[430px]:gap-[12px]">

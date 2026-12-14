@@ -293,9 +293,13 @@ export default function HeroCircle() {
             max-[1025px]:[--inner-ring-h:min(35.5vw,23svh)]
             max-[1025px]:[--inner-card-w:min(17vw,11svh)]
             max-[1025px]:[--inner-card-h:min(18.6vw,12svh)]
+            max-[639px]:!h-[108vw]
+            max-[639px]:![--inner-ring-h:30vw]
+            max-[639px]:![--inner-card-w:15vw]
+            max-[639px]:![--inner-card-h:16vw]
           "
         >
-          <div className="grid grid-cols-6 grid-rows-6 gap-4 w-full h-screen max-[1025px]:h-[min(128vw,calc(100svh-140px))]">
+          <div className="grid grid-cols-6 grid-rows-6 gap-4 w-full h-screen max-[1025px]:h-[min(128vw,calc(100svh-140px))] max-[639px]:!h-[108vw]">
             {/* Outer circle, laptops and up. */}
             <div className="[grid-area:1/1/7/7] place-self-center max-[1025px]:hidden">
               <div
@@ -375,7 +379,7 @@ export default function HeroCircle() {
                     className="
                       m-0 uppercase leading-none whitespace-nowrap font-extralight
                       !text-[clamp(28px,min(4.4vh,2.7vw),54px)] !tracking-[0.08em]
-                      max-[1025px]:!text-[min(5vw,38px)] min-[600px]:max-[1025px]:!text-[min(4.1vw,34px)] max-[1025px]:!tracking-[1px] max-[1025px]:!font-normal
+                      max-[1025px]:!text-[min(5vw,38px)] max-[430px]:!text-[4.6vw] min-[600px]:max-[1025px]:!text-[min(4.1vw,34px)] max-[1025px]:!tracking-[1px] max-[1025px]:!font-normal
                     "
                   >
                     {text.titleTop}
@@ -412,7 +416,7 @@ export default function HeroCircle() {
       <BrandStrip ref={headerRef} />
 
 
-      <div className="w-full overflow-clip whitespace-nowrap bg-white pb-2">
+      <div className="w-full overflow-clip whitespace-nowrap min-[640px]:bg-white pb-2 max-[639px]:bg-[#01383B] max-[639px]:py-[10px]">
         <div ref={tickerRef} className="flex w-max items-center [will-change:transform]">
           {/* Four copies of the same run: the tween slides the strip by
               -50%, so the second half has to be identical to the first for
@@ -426,11 +430,11 @@ export default function HeroCircle() {
                       ...item.type,
                       backgroundImage: `linear-gradient(180deg, ${item.from} 0%, ${item.to} 100%)`,
                     }}
-                    className="mr-[60px] text-[10rem] min-[768px]:max-[1024px]:mr-[36px] min-[768px]:max-[1024px]:text-[4.5rem] max-[430px]:mr-[20px] max-[430px]:text-[2.6rem] font-normal font-ticker bg-clip-text text-transparent [-webkit-text-fill-color:transparent]"
+                    className="mr-[60px] text-[10rem] min-[768px]:max-[1024px]:mr-[36px] min-[768px]:max-[1024px]:text-[4.5rem] max-[430px]:mr-[20px] max-[430px]:text-[1.35rem] max-[639px]:![-webkit-text-fill-color:#F4E9D0] font-normal font-ticker bg-clip-text text-transparent [-webkit-text-fill-color:transparent]"
                   >
                     {item.name}
                   </span>
-                  <span className="mr-[60px] text-[10rem] min-[768px]:max-[1024px]:mr-[36px] min-[768px]:max-[1024px]:text-[4.5rem] max-[430px]:mr-[20px] max-[430px]:text-[2.6rem] font-normal font-ticker bg-clip-text text-transparent [-webkit-text-fill-color:transparent] bg-[linear-gradient(180deg,#00373F_0%,#13464e_30%,#5cc8d4_60%,#21C5D8_100%)]">
+                  <span className="mr-[60px] text-[10rem] min-[768px]:max-[1024px]:mr-[36px] min-[768px]:max-[1024px]:text-[4.5rem] max-[430px]:mr-[20px] max-[430px]:text-[0.9rem] max-[639px]:![-webkit-text-fill-color:#C9A15A] font-normal font-ticker bg-clip-text text-transparent [-webkit-text-fill-color:transparent] bg-[linear-gradient(180deg,#00373F_0%,#13464e_30%,#5cc8d4_60%,#21C5D8_100%)]">
                     ✦
                   </span>
                 </div>
