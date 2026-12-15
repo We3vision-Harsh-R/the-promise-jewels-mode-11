@@ -27,6 +27,8 @@ const NAV_LINKS = [
   { label: "Our Exhibition", to: "/Exhibition" },
   { label: "Blog", to: "/blog" },
   { label: "Contact Us", to: "/contact" },
+  { label: "Pricing", to: "/pricing" },
+  { label: "Terms", to: "/terms" },
 ];
 
 // What the footer ships with. Everything here is editable from

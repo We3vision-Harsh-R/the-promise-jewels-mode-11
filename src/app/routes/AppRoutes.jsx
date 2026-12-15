@@ -14,6 +14,8 @@ import {
   BlogListPage,
   BlogPostPage,
   OurTeamPage,
+  TermsPage,
+  PricingPage,
   NotFoundPage,
 } from '@/app/routes/lazyPages.js'
 
@@ -50,6 +52,8 @@ export default function AppRoutes() {
             slug on the post record is what appears here. */}
         <Route path="blog" element={<BlogListPage />} />
         <Route path="blog/:slug" element={<BlogPostPage />} />
+        <Route path="terms" element={<TermsPage />} />
+        <Route path="pricing" element={<PricingPage />} />
         {/* Anything else on the website. */}
         <Route path="*" element={<NotFoundPage />} />
       </Route>

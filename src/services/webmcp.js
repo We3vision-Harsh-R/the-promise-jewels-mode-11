@@ -7,7 +7,7 @@
  */
 
 const SITE_PAGES = [
-  '/', '/AboutPage', '/our-team', '/our-brand', '/our-collection', '/Exhibition', '/blog', '/contact',
+  '/', '/AboutPage', '/our-team', '/our-brand', '/our-collection', '/Exhibition', '/blog', '/contact', '/pricing', '/terms',
 ]
 
 let nextId = 1
@@ -32,9 +32,29 @@ const serverTool = (name, title, description, inputSchema = { type: 'object', pr
   execute: (args) => callServerTool(name, args ?? {}),
 })
 
+let registered = false
+
+/**
+ * Registers the tools now, or as soon as the browser offers `navigator.modelContext`.
+ * An agent host can attach it a moment after the page's script has started, so a
+ * single look at start-up is not enough: it is checked again once the page has
+ * loaded and a little after.
+ */
 export function registerWebMcpTools() {
+  if (typeof window === 'undefined') return
+  if (tryRegister()) return
+
+  const again = () => tryRegister()
+  window.addEventListener('load', again, { once: true })
+  window.setTimeout(again, 1500)
+  window.setTimeout(again, 4000)
+}
+
+function tryRegister() {
+  if (registered) return true
   const modelContext = typeof navigator !== 'undefined' ? navigator.modelContext : undefined
-  if (!modelContext) return
+  if (!modelContext) return false
+  registered = true
 
   const tools = [
     serverTool('get_business_info', 'Business information', 'Name, address, phone, email, hours and social profiles of Promise Jewels.'),
@@ -71,7 +91,8 @@ export function registerWebMcpTools() {
     if (typeof modelContext.registerTool === 'function') {
       for (const tool of tools) {
         try {
-          modelContext.registerTool(tool)
+          // May return a promise that rejects when the tool is already there.
+          Promise.resolve(modelContext.registerTool(tool)).catch(() => {})
         } catch {
           // Already registered (hot reload) — leave the existing one.
         }
@@ -82,4 +103,5 @@ export function registerWebMcpTools() {
   } catch {
     // An agent API that misbehaves must never break the website.
   }
+  return true
 }

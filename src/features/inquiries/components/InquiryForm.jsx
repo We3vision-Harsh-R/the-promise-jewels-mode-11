@@ -486,7 +486,14 @@ export default function InquiryForm({
               </button>
             </div>
           ) : (
-            <form onSubmit={handleSubmit} noValidate>
+            <form
+              onSubmit={handleSubmit}
+              noValidate
+              // Read by AI agents in the browser (WebMCP): they may fill the form in, and the
+              // visitor presses Send.
+              toolname="send_enquiry"
+              tooldescription="Send a business enquiry to Promise Jewels about jewellery collections, quantities or prices. Needs name, email, phone, address and message."
+            >
               <div className="grid grid-cols-2 gap-[18px] max-[639px]:grid-cols-1">
                 <Field label={t.nameLabel} required error={errors.name}>
                   <IconInput icon={<UserFieldIcon />}>

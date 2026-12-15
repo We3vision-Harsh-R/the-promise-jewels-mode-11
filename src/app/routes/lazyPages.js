@@ -23,6 +23,8 @@ const loaders = {
   BlogListPage: () => import('@/features/blog/pages/BlogListPage.jsx'),
   BlogPostPage: () => import('@/features/blog/pages/BlogPostPage.jsx'),
   OurTeamPage: () => import('@/features/team/pages/OurTeamPage.jsx'),
+  TermsPage: () => import('@/pages/Legal/TermsPage.jsx'),
+  PricingPage: () => import('@/pages/Legal/PricingPage.jsx'),
   NotFoundPage: () => import('@/pages/NotFound/NotFoundPage.jsx'),
 }
 
@@ -37,6 +39,8 @@ export const ExhibitionDetailPage = lazy(loaders.ExhibitionDetailPage)
 export const BlogListPage = lazy(loaders.BlogListPage)
 export const BlogPostPage = lazy(loaders.BlogPostPage)
 export const OurTeamPage = lazy(loaders.OurTeamPage)
+export const TermsPage = lazy(loaders.TermsPage)
+export const PricingPage = lazy(loaders.PricingPage)
 export const NotFoundPage = lazy(loaders.NotFoundPage)
 
 let started = false

@@ -38,6 +38,8 @@ export const STATIC_PAGES = [
   { path: "/Exhibition", name: "Exhibitions" },
   { path: "/blog", name: "Blog" },
   { path: "/contact", name: "Contact" },
+  { path: "/pricing", name: "Pricing" },
+  { path: "/terms", name: "Terms of use" },
 ] as const;
 
 const absolute = (snap: SiteSnapshot, path: string) =>
@@ -441,6 +443,44 @@ export function resolvePage(rawPath: string, snap: SiteSnapshot): AgentPage | nu
         },
       ],
       blocks: [{ p: clip(post.excerpt, 600) }],
+    });
+  }
+
+  if (clean === "/pricing") {
+    return page(snap, {
+      path: "/pricing",
+      title: withTitle("Pricing", snap),
+      description: `How pricing works at ${name}: made-to-order wholesale jewellery, quoted for each enquiry.`,
+      h1: "How our pricing works",
+      trail: [{ name: "Pricing", path: "/pricing" }],
+      blocks: [
+        { p: `${name} is a jewellery manufacturer and wholesaler. Designs are made to order and sold in quantity to businesses, so the website shows no price for each piece.` },
+        { h2: "What a quote depends on" },
+        { p: "The design, the metal and its purity, the stones, the weight, the finish and the quantity." },
+        { h2: "How to get a price" },
+        { p: "Send an enquiry through the contact page, naming the collection or design and the quantity you need. We reply with a written quote, valid for the period stated in it." },
+        { links: [{ text: "Send an enquiry", href: absolute(snap, "/contact") }] },
+      ],
+    });
+  }
+
+  if (clean === "/terms") {
+    return page(snap, {
+      path: "/terms",
+      title: withTitle("Terms of Use", snap),
+      description: `The terms for using the ${name} website: enquiries, product information, prices, privacy and content.`,
+      h1: "Terms of use",
+      trail: [{ name: "Terms of use", path: "/terms" }],
+      blocks: [
+        { p: `The ${name} website shows collections, brands and exhibitions and takes business enquiries. It is not an online shop: nothing can be bought or paid for on it.` },
+        { h2: "Products and prices" },
+        { p: "Descriptions and photographs are a guide only and are not an offer to sell. Prices are quoted for each enquiry." },
+        { h2: "Your enquiries" },
+        { p: "Details sent through the enquiry form (name, email, phone, company, address, message) are used to answer you, and are not sold." },
+        { h2: "Content and law" },
+        { p: "The text, photographs and logos belong to the company and its brands. The terms are governed by the laws of India; the courts at Surat, Gujarat decide disputes." },
+        { links: [{ text: "How pricing works", href: absolute(snap, "/pricing") }] },
+      ],
     });
   }
 

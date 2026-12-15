@@ -11,6 +11,10 @@ import {
 } from "./agentReady.pages.js";
 import { handleRpc, serverCard } from "./agentReady.mcp.js";
 
+// When the two written-out pages were last edited (the dates shown on them).
+const TERMS_UPDATED = "2026-12-15";
+const PRICING_UPDATED = "2026-12-15";
+
 /**
  * Everything that makes the site readable by something that is not a browser:
  * robots.txt, sitemap.xml, llms.txt, Markdown on request, the MCP server and its
@@ -63,16 +67,51 @@ function llmsTxt(snap: SiteSnapshot): string {
 
 function sitemapXml(snap: SiteSnapshot): string {
   const b = snap.baseUrl;
-  const urls = [
-    ...STATIC_PAGES.map((p) => p.path),
-    ...snap.brands.map((x) => `/our-brand/${x.slug}`),
-    ...snap.collections.map((x) => `/our-collection/${x.slug}`),
-    ...snap.exhibitions.map((x) => `/Exhibition/${x.slug}`),
-    ...snap.posts.map((x) => `/blog/${x.slug}`),
+  const { changed } = snap;
+  const newest = (...dates: (Date | null | undefined)[]) =>
+    new Date(Math.max(0, ...dates.map((d) => d?.getTime() ?? 0)));
+  const edits = (...keys: string[]) => keys.map((key) => changed.pages[key]);
+  const all = (items: { updatedAt: Date }[]) => items.map((x) => x.updatedAt);
+
+  // When each page last changed: the records it lists, the text edited for it in
+  // the admin panel, and the site-wide settings (contact details, header, footer).
+  const shared = newest(changed.settings, ...edits("header", "footer"));
+  const contentOf = {
+    brands: newest(...all(snap.brands)),
+    collections: newest(...all(snap.collections)),
+    exhibitions: newest(...all(snap.exhibitions)),
+    posts: newest(...all(snap.posts)),
+  };
+
+  const lastChange: Record<string, Date> = {
+    "/": newest(shared, ...edits("home"), contentOf.brands, contentOf.collections),
+    "/AboutPage": newest(shared, changed.team, ...edits("about")),
+    "/our-team": newest(shared, changed.team, ...edits("team")),
+    "/our-brand": newest(shared, contentOf.brands, ...edits("brands", "brandDetail")),
+    "/our-collection": newest(shared, contentOf.collections, ...edits("collections", "collectionDetail")),
+    "/Exhibition": newest(shared, contentOf.exhibitions, ...edits("exhibitions", "exhibitionDetail")),
+    "/blog": newest(shared, contentOf.posts, ...edits("blog")),
+    "/contact": newest(shared, ...edits("contact", "enquiry")),
+    // Written into the site itself: they change when a new version is released.
+    "/pricing": new Date(PRICING_UPDATED),
+    "/terms": new Date(TERMS_UPDATED),
+  };
+
+  const entries: { path: string; modified: Date }[] = [
+    ...STATIC_PAGES.map((p) => ({ path: p.path, modified: lastChange[p.path] ?? shared })),
+    ...snap.brands.map((x) => ({ path: `/our-brand/${x.slug}`, modified: newest(x.updatedAt, shared) })),
+    ...snap.collections.map((x) => ({ path: `/our-collection/${x.slug}`, modified: newest(x.updatedAt, shared) })),
+    ...snap.exhibitions.map((x) => ({ path: `/Exhibition/${x.slug}`, modified: newest(x.updatedAt, shared) })),
+    ...snap.posts.map((x) => ({ path: `/blog/${x.slug}`, modified: newest(x.updatedAt, x.publishedAt, shared) })),
   ];
+
+  const day = (date: Date) => (date.getTime() > 0 ? date : new Date()).toISOString().slice(0, 10);
+
   return (
     `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n` +
-    urls.map((u) => `  <url><loc>${b}${u === "/" ? "/" : u}</loc></url>`).join("\n") +
+    entries
+      .map((e) => `  <url><loc>${b}${e.path === "/" ? "/" : e.path}</loc><lastmod>${day(e.modified)}</lastmod></url>`)
+      .join("\n") +
     `\n</urlset>\n`
   );
 }
@@ -209,6 +248,8 @@ const PAGE_CHUNKS: Record<string, [list: string, detail: string]> = {
   contact: ["ContactPage", "ContactPage"],
   exhibition: ["ExhibitionPage", "ExhibitionDetailPage"],
   blog: ["BlogListPage", "BlogPostPage"],
+  pricing: ["PricingPage", "PricingPage"],
+  terms: ["TermsPage", "TermsPage"],
 };
 
 let chunkCache: { mtime: number; files: string[] } | null = null;

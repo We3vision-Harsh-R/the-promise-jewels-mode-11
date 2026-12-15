@@ -25,8 +25,8 @@ export interface SiteSettings {
 export interface SiteSnapshot {
   baseUrl: string;
   settings: SiteSettings;
-  brands: { name: string; slug: string; description: string }[];
-  collections: { name: string; slug: string; description: string; brand: string }[];
+  brands: { name: string; slug: string; description: string; updatedAt: Date }[];
+  collections: { name: string; slug: string; description: string; brand: string; updatedAt: Date }[];
   exhibitions: {
     title: string;
     slug: string;
@@ -35,8 +35,11 @@ export interface SiteSnapshot {
     city: string | null;
     startDate: Date;
     endDate: Date;
+    updatedAt: Date;
   }[];
-  posts: { title: string; slug: string; excerpt: string | null; publishedAt: Date | null }[];
+  posts: { title: string; slug: string; excerpt: string | null; publishedAt: Date | null; updatedAt: Date }[];
+  /** When the things behind each page last changed, for the sitemap's <lastmod>. */
+  changed: { settings: Date; team: Date | null; pages: Record<string, Date> };
 }
 
 const TTL_MS = 60_000;
@@ -61,17 +64,17 @@ export function clip(text: string | null | undefined, max = 220): string {
 async function load(): Promise<SiteSnapshot> {
   const now = new Date();
 
-  const [settings, brands, collections, exhibitions, posts] = await Promise.all([
+  const [settings, brands, collections, exhibitions, posts, team, pageEdits] = await Promise.all([
     prisma.settings.findFirst(),
     prisma.brands.findMany({
       where: { isActive: true },
       orderBy: [{ displayOrder: "asc" }, { name: "asc" }],
-      select: { name: true, slug: true, description: true },
+      select: { name: true, slug: true, description: true, updatedAt: true },
     }),
     prisma.collections.findMany({
       where: { isActive: true },
       orderBy: [{ displayOrder: "asc" }, { name: "asc" }],
-      select: { name: true, slug: true, description: true, brands: { select: { name: true } } },
+      select: { name: true, slug: true, description: true, updatedAt: true, brands: { select: { name: true } } },
     }),
     prisma.exhibitions.findMany({
       where: { isActive: true },
@@ -84,13 +87,16 @@ async function load(): Promise<SiteSnapshot> {
         city: true,
         startDate: true,
         endDate: true,
+        updatedAt: true,
       },
     }),
     prisma.blog_posts.findMany({
       where: { status: "published", publishedAt: { lte: now } },
       orderBy: { publishedAt: "desc" },
-      select: { title: true, slug: true, excerpt: true, publishedAt: true },
+      select: { title: true, slug: true, excerpt: true, publishedAt: true, updatedAt: true },
     }),
+    prisma.team_members.aggregate({ where: { isActive: true }, _max: { updatedAt: true } }),
+    prisma.page_content.groupBy({ by: ["page"], _max: { updatedAt: true } }),
   ]);
 
   const sameAs = [
@@ -115,6 +121,13 @@ async function load(): Promise<SiteSnapshot> {
     collections: collections.map(({ brands: brand, ...rest }) => ({ ...rest, brand: brand.name })),
     exhibitions,
     posts,
+    changed: {
+      settings: settings?.updatedAt ?? new Date(0),
+      team: team._max.updatedAt,
+      pages: Object.fromEntries(
+        pageEdits.flatMap((row) => (row._max.updatedAt ? [[row.page, row._max.updatedAt] as const] : [])),
+      ),
+    },
   };
 }
 
