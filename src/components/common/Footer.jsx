@@ -181,7 +181,7 @@ export default function Footer() {
       <SocialLinks
         links={social}
         variant="outline"
-        data-reveal className="js-foot gap-[25px] mt-[26px] min-[768px]:max-[1024px]:gap-[18px] min-[768px]:max-[1024px]:mt-[20px] max-[430px]:gap-[14px] max-[430px]:mt-[18px]"
+        data-reveal className="js-foot justify-center gap-[25px] mt-[26px] min-[768px]:max-[1024px]:gap-[18px] min-[768px]:max-[1024px]:mt-[20px] max-[430px]:gap-[14px] max-[430px]:mt-[18px]"
         itemClassName="w-[38px] h-[38px] min-[768px]:max-[1024px]:w-[34px] min-[768px]:max-[1024px]:h-[34px] max-[430px]:w-[30px] max-[430px]:h-[30px]"
       />
 

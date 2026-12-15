@@ -88,7 +88,7 @@ const CIRCLE_COMPONENT_VARS =
   "min-[768px]:max-[1024px]:[--outer-ring-h:11.5rem] " +
   "min-[768px]:max-[1024px]:[--outer-card-w:3rem] " +
   "min-[768px]:max-[1024px]:[--outer-card-h:3.5rem] " +
-  "max-[430px]:[--hero-height:540px] " +
+  "max-[430px]:[--hero-height:680px] " +
   "max-[430px]:[--outer-ring-h:6.5rem] " +
   "max-[430px]:[--outer-card-w:2rem] " +
   "max-[430px]:[--outer-card-h:2.3rem]";
@@ -205,7 +205,7 @@ export default function GrowthSection({ page = "home" } = {}) {
       <div className={`h-[var(--hero-height)] sticky top-0 overflow-hidden ${CIRCLE_COMPONENT_VARS}`}>
         <div className="relative w-full h-full">
           {/* Outer circle */}
-          <div className="absolute left-1/2 top-full z-[2]">
+          <div className="absolute left-1/2 top-full z-[2] max-[430px]:top-[455px]">
             <div
               ref={outerWrapperRef}
               className="relative z-[2] scale-[1.4] min-[768px]:max-[1024px]:scale-100 max-[430px]:scale-100"
@@ -239,13 +239,15 @@ export default function GrowthSection({ page = "home" } = {}) {
           </div>
 
           {/* Center content */}
+          {/* Phones: the ring is centred on the Get Started button. The copy sits above the ring's
+              top edge, and the button is placed on the ring's middle (455px down the band). */}
           {/* Phones only: at 78% of a 300px box the copy block — which is ~270px
               tall once the type is legible — ran off the bottom of the hero and
               was cut off by its overflow-hidden, taking the CTA with it. The
               box is taller now and the copy sits above the ring's arc, which on
               a phone is small enough to crowd the text rather than frame it the
               way the full-size ring does. */}
-          <div className="absolute left-1/2 top-[70%] -translate-x-1/2 -translate-y-1/2 z-[5] flex items-center justify-center w-full text-[2.3rem] min-[768px]:max-[1024px]:top-[78%] max-[430px]:top-[35%]">
+          <div className="absolute left-1/2 top-[70%] -translate-x-1/2 -translate-y-1/2 z-[5] flex items-center justify-center w-full text-[2.3rem] min-[768px]:max-[1024px]:top-[78%] max-[430px]:top-[34px] max-[430px]:translate-y-0">
             <div className="flex flex-col justify-start items-center relative z-[6] text-center px-[1rem] text-[2.3rem]">
               <p
                 style={{ color: text.eyebrowColor, ...typeStyle(text, 'eyebrow') }}
@@ -278,7 +280,7 @@ export default function GrowthSection({ page = "home" } = {}) {
                   ...typeStyle(text, 'ctaLabel'),
                   backgroundImage: `linear-gradient(180deg, ${text.ctaBgColor} 0%, ${text.ctaBgColorTo} 100%)`,
                 }}
-                className="border-0 rounded-full px-[40px] py-[20px] mt-[20px] text-[1rem] font-semibold cursor-pointer min-[768px]:max-[1024px]:px-[24px] min-[768px]:max-[1024px]:py-[10px] min-[768px]:max-[1024px]:text-[0.75rem] max-[430px]:px-[26px] max-[430px]:py-[13px] max-[430px]:text-[0.88rem]"
+                className="border-0 rounded-full px-[40px] py-[20px] mt-[20px] max-[430px]:absolute max-[430px]:left-1/2 max-[430px]:top-[421px] max-[430px]:mt-0 max-[430px]:-translate-x-1/2 max-[430px]:-translate-y-1/2 max-[430px]:whitespace-nowrap text-[1rem] font-semibold cursor-pointer min-[768px]:max-[1024px]:px-[24px] min-[768px]:max-[1024px]:py-[10px] min-[768px]:max-[1024px]:text-[0.75rem] max-[430px]:px-[26px] max-[430px]:py-[13px] max-[430px]:text-[0.88rem]"
               >
                 {text.ctaLabel}
               </button>
