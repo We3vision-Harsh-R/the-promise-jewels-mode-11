@@ -66,15 +66,25 @@ export function settleToSection(id, options = {}) {
   const { offset = 90, duration = 2600, step = 50, tolerance = 40 } = options;
   const started = Date.now();
 
-  const timer = setInterval(() => {
+  // The moment the visitor scrolls or touches the page themselves, it is theirs:
+  // carrying on correcting would pull them back to the section.
+  const inputs = ["wheel", "touchstart", "pointerdown", "keydown"];
+  let timer = 0;
+  const cancel = () => {
+    clearInterval(timer);
+    inputs.forEach((name) => window.removeEventListener(name, cancel));
+  };
+  inputs.forEach((name) => window.addEventListener(name, cancel, { passive: true }));
+
+  timer = setInterval(() => {
     const target = document.getElementById(id);
 
     if (target && Math.abs(target.getBoundingClientRect().top - offset) > tolerance) {
       scrollToTarget(target, { offset: -offset, immediate: true });
     }
 
-    if (Date.now() - started > duration) clearInterval(timer);
+    if (Date.now() - started > duration) cancel();
   }, step);
 
-  return () => clearInterval(timer);
+  return cancel;
 }

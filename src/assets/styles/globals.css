@@ -187,6 +187,15 @@ html, #root {
    rules: the browser's smooth-scroll must stay off while Lenis eases the page
    (two animations on one scroll is the classic judder), and an embedded frame
    must not swallow the wheel. */
+/* Lenis learns how far the page can scroll by watching the size of <html>. With
+   the 100% height above, that box is always one screen tall and never changes,
+   so sections that load after the first paint go unnoticed: the wheel stops
+   where the page used to end and pulls the visitor back there. */
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+
 html.lenis.lenis-smooth {
   scroll-behavior: auto !important;
 }
