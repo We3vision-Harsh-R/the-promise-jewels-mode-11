@@ -209,7 +209,7 @@ export default function Footer() {
         type="button"
         onClick={scrollToTop}
         aria-label="Back to top"
-        data-reveal className="js-foot group relative mt-[26px] w-[75px] h-[75px] rounded-[100px] bg-transparent text-[#0B5B5D] flex items-center justify-center cursor-pointer [transition:translate_0.45s_cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-[4px] min-[768px]:max-[1024px]:w-[60px] min-[768px]:max-[1024px]:h-[60px] min-[768px]:max-[1024px]:mt-[24px] max-[430px]:w-[50px] max-[430px]:h-[50px] max-[430px]:mt-[20px]"
+        data-reveal className="js-foot group relative mx-auto mt-[26px] w-[75px] h-[75px] rounded-[100px] bg-transparent text-[#0B5B5D] flex items-center justify-center cursor-pointer [transition:translate_0.45s_cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-[4px] min-[768px]:max-[1024px]:w-[60px] min-[768px]:max-[1024px]:h-[60px] min-[768px]:max-[1024px]:mt-[24px] max-[430px]:w-[50px] max-[430px]:h-[50px] max-[430px]:mt-[20px]"
       >
         {/* The dashed ring is its own element so it can turn without taking
             the arrow around with it. */}
