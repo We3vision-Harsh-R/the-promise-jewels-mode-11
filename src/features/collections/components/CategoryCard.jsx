@@ -75,7 +75,17 @@ function isCrossOrigin(url) {
   }
 }
 
-export default function CategoryCard({ name, image, onClick, showLabel = true, rotatable = false }) {
+// A card remembers things about ONE picture: that it failed to load, whether it
+// needs the cross-origin request, whether it is a studio shot. Grids key their
+// cards by position, so when a picture is deleted or moved in the admin panel the
+// same card is handed a different picture -- and with it the old picture's
+// memory (a blank card, the wrong look). Keying the inside by the picture
+// itself starts every picture from a clean slate.
+export default function CategoryCard(props) {
+  return <CategoryCardInner key={props.image || "none"} {...props} />;
+}
+
+function CategoryCardInner({ name, image, onClick, showLabel = true, rotatable = false }) {
   // A collection saved without a picture, or with an address that no longer
   // resolves, keeps the card's shape instead of drawing the browser's broken
   // image glyph.
