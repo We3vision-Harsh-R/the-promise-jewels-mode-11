@@ -2,7 +2,6 @@ import { useEffect } from 'react'
 import { Routes, Route } from 'react-router-dom'
 import ClientLayout from '@/layouts/MainLayout.jsx'
 import Home from '@/pages/Home/Home.jsx'
-import Home2 from '@/pages/Home/Home2.jsx'
 import {
   AboutPage,
   OurBrandsPage,
@@ -33,8 +32,6 @@ export default function AppRoutes() {
     <Routes>
       <Route path="/" element={<ClientLayout />}>
         <Route index element={<Home />} />
-        {/* The Home page again, in the charcoal black theme. */}
-        <Route path="home-2" element={<Home2 />} />
         <Route path="AboutPage" element={<AboutPage />} />
         <Route path="our-team" element={<OurTeamPage />} />
         <Route path="our-brand" element={<OurBrandsPage />} />

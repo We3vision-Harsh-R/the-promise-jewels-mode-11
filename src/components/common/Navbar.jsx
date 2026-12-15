@@ -1,6 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
-import { CalendarDays, Crown, Gem, House, Info, Mail, Menu, Newspaper, Sparkles, Users, X } from "lucide-react";
+import { CalendarDays, Crown, Gem, House, Info, Mail, Menu, Newspaper, Users, X } from "lucide-react";
 import useSectionContent from "@/features/page-content/hooks/usePageContent.js";
 import { scrollToTop } from "@/utils/scroll.js";
 import "./Navbar.css";
@@ -21,7 +21,6 @@ const MORE_PAGES = [
   { key: "link4", title: "Our Brand", href: "/our-brand", icon: Crown },
   { key: "link6", title: "Exhibition Highlights", href: "/Exhibition", icon: CalendarDays },
   { key: "link7", title: "Blog", href: "/blog", icon: Newspaper },
-  { key: "home2", title: "Home 2", href: "/home-2", icon: Sparkles },
 ];
 
 // Bundled labels and shades — the fallback, and the keys this bar reads.

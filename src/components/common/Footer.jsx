@@ -20,7 +20,6 @@ import useSectionContent from "@/features/page-content/hooks/usePageContent.js";
 //   /our-team       -> no such route; it is the leaders section of /AboutPage
 const NAV_LINKS = [
   { label: "Home", to: "/" },
-  { label: "Home 2", to: "/home-2" },
   { label: "About", to: "/AboutPage" },
   { label: "Our Team", to: "/our-team" },
   { label: "Our Brand", to: "/our-brand" },

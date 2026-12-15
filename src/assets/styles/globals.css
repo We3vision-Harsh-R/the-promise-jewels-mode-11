@@ -274,9 +274,3 @@ html.lenis.lenis-stopped {
 @media (prefers-reduced-motion: reduce) {
   .selection-fx-rect { animation: none; clip-path: none; transition: none; }
 }
-
-/* Home 2: the logo is a picture, so it is turned to the same black here. */
-html.theme-charcoal img[src$="/PROMISE_LOGO.webp"],
-html.theme-charcoal img[src$="/PROMISE_LOGO_icon_only.webp"] {
-  filter: grayscale(1) brightness(0.75);
-}
